@@ -7,11 +7,14 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import NavLink from "@/components/NavLink";
 import StatusIndicator from "@/components/StatusIndicator";
 import ThemeSelector from "@/components/ThemeSelector";
+import UserMenu from "@/components/UserMenu";
 import { createClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
   { label: "Início", href: "/" },
   { label: "Monstros", href: "/monsters" },
+  { label: "Times", href: "/teams" },
+  { label: "Arena", href: "/battle" },
 ];
 
 const STATUS_CONFIG = {
@@ -142,6 +145,7 @@ export default function Navbar() {
             />
           </Box>
           <ThemeSelector />
+          <UserMenu />
         </Box>
       </Toolbar>
     </AppBar>
