@@ -1,12 +1,13 @@
 "use client";
 
-import { Box, Typography, Paper, Button, Chip, Avatar } from "@mui/material";
 import CodeIcon from "@mui/icons-material/Code";
-import PaletteIcon from "@mui/icons-material/Palette";
-import StorageIcon from "@mui/icons-material/Storage";
-import SecurityIcon from "@mui/icons-material/Security";
-import SchoolIcon from "@mui/icons-material/School";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import PaletteIcon from "@mui/icons-material/Palette";
+import SchoolIcon from "@mui/icons-material/School";
+import SecurityIcon from "@mui/icons-material/Security";
+import StorageIcon from "@mui/icons-material/Storage";
+import { Avatar, Box, Button, Chip, Paper, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 
 const TECH_STACK = [
   {
@@ -55,20 +56,61 @@ const DEVELOPERS = [
 ];
 
 export default function HomePage() {
+  const theme = useTheme();
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const hasGlow = theme.custom?.elementalGlow ?? false;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+
+  const borderColor = isLightPixel ? "text.primary" : "divider";
+  const pixelShadow = isLightPixel
+    ? `4px 4px 0px ${theme.palette.text.primary}`
+    : "4px 4px 0px #040804";
+
+  const cardSx = {
+    bgcolor: "background.paper",
+    border: isPixelated ? "2px solid" : "1px solid",
+    borderColor,
+    borderRadius: isPixelated ? 0 : 2,
+    ...(isPixelated && { boxShadow: pixelShadow }),
+  };
+
+  const iconBadgeSx = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    bgcolor: "action.hover",
+    color: "primary.main",
+    borderRadius: isPixelated ? 0 : 1.5,
+    ...(isPixelated && {
+      border: "2px solid",
+      borderColor,
+    }),
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 6 }}>
+    <Box
+      sx={{
+        position: "relative",
+        zIndex: 1,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+      }}
+    >
       <Paper
         elevation={0}
         sx={{
+          ...cardSx,
           p: { xs: 3, sm: 5, md: 6 },
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
           textAlign: "center",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           gap: 2.5,
+          ...(!isPixelated &&
+            hasGlow && {
+              boxShadow: `0 0 28px ${alpha(theme.palette.primary.main, 0.12)}`,
+            }),
         }}
       >
         <Chip
@@ -76,14 +118,27 @@ export default function HomePage() {
           color="primary"
           variant="outlined"
           size="small"
-          sx={{ fontWeight: 700, letterSpacing: "0.8px" }}
+          sx={{
+            fontWeight: 700,
+            letterSpacing: "0.8px",
+            ...(isPixelated && {
+              borderRadius: 0,
+              border: "2px solid",
+              borderColor: isLightPixel ? "text.primary" : "primary.main",
+            }),
+          }}
         />
 
         <Typography
           variant="h2"
           fontWeight="bold"
           color="primary.main"
-          sx={{ fontSize: { xs: "2.25rem", sm: "3rem", md: "3.5rem" } }}
+          sx={{
+            fontSize: isPixelated
+              ? { xs: "1.35rem", sm: "1.85rem", md: "2.25rem" }
+              : { xs: "2.25rem", sm: "3rem", md: "3.5rem" },
+            lineHeight: isPixelated ? 1.35 : 1.2,
+          }}
         >
           Bem-vindo ao BitsMonster
         </Typography>
@@ -103,8 +158,8 @@ export default function HomePage() {
             Ferramentas e Tecnologias
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Stack utilizada para construir a aplicação da interface ao
-            banco de dados/API.
+            Stack utilizada para construir a aplicação da interface ao banco de
+            dados/API.
           </Typography>
         </Box>
 
@@ -126,30 +181,28 @@ export default function HomePage() {
                 key={tech.name}
                 elevation={0}
                 sx={{
+                  ...cardSx,
                   p: 3,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 2,
                   display: "flex",
                   flexDirection: "column",
                   gap: 1.5,
-                  transition: "border-color 0.2s ease, transform 0.2s ease",
+                  transition:
+                    "border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease",
                   "&:hover": {
-                    borderColor: "primary.main",
+                    borderColor: isLightPixel ? "text.primary" : "primary.main",
                     transform: "translateY(-2px)",
+                    ...(!isPixelated &&
+                      hasGlow && {
+                        boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.18)}`,
+                      }),
                   },
                 }}
               >
                 <Box
                   sx={{
+                    ...iconBadgeSx,
                     width: 42,
                     height: 42,
-                    borderRadius: 1.5,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    bgcolor: "action.hover",
-                    color: "primary.main",
                   }}
                 >
                   <IconComponent />
@@ -199,10 +252,8 @@ export default function HomePage() {
               key={dev.name}
               elevation={0}
               sx={{
+                ...cardSx,
                 p: 3,
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 2,
                 display: "flex",
                 flexDirection: { xs: "column", sm: "row" },
                 alignItems: { xs: "flex-start", sm: "center" },
@@ -217,6 +268,11 @@ export default function HomePage() {
                   color: "primary.contrastText",
                   fontWeight: 700,
                   fontSize: "1.25rem",
+                  borderRadius: isPixelated ? 0 : "50%",
+                  ...(isPixelated && {
+                    border: "2px solid",
+                    borderColor,
+                  }),
                 }}
               >
                 {dev.initials}
@@ -266,10 +322,8 @@ export default function HomePage() {
       <Paper
         elevation={0}
         sx={{
+          ...cardSx,
           p: { xs: 3, sm: 4 },
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           alignItems: { xs: "flex-start", sm: "center" },
@@ -278,13 +332,8 @@ export default function HomePage() {
       >
         <Box
           sx={{
+            ...iconBadgeSx,
             p: 2,
-            borderRadius: 2,
-            bgcolor: "action.hover",
-            color: "primary.main",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
           }}
         >
           <SchoolIcon sx={{ fontSize: 40 }} />

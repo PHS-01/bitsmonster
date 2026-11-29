@@ -1,13 +1,21 @@
 "use client";
 
-import Link from "next/link";
-import { Box, Typography, Paper, Button } from "@mui/material";
 import ExploreOffIcon from "@mui/icons-material/ExploreOff";
+import { Box, Button, Paper, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import Link from "next/link";
 
 export default function NotFound() {
+  const theme = useTheme();
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const hasGlow = theme.custom?.elementalGlow ?? false;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+
   return (
     <Box
       sx={{
+        position: "relative",
+        zIndex: 1,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -21,9 +29,21 @@ export default function NotFound() {
           maxWidth: 480,
           width: "100%",
           textAlign: "center",
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
+          bgcolor: "background.paper",
+          border: isPixelated ? "2px solid" : "1px solid",
+          borderColor: isLightPixel ? "text.primary" : "divider",
+          borderRadius: isPixelated ? 0 : 2,
+          ...(isLightPixel && {
+            boxShadow: `4px 4px 0px ${theme.palette.text.primary}`,
+          }),
+          ...(isPixelated &&
+            !isLightPixel && {
+              boxShadow: "4px 4px 0px #040804",
+            }),
+          ...(!isPixelated &&
+            hasGlow && {
+              boxShadow: `0 0 24px ${alpha(theme.palette.primary.main, 0.1)}`,
+            }),
           display: "flex",
           flexDirection: "column",
           alignItems: "center",

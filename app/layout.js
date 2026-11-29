@@ -1,12 +1,12 @@
-import { Box, Container } from "@mui/material";
-import ThemeRegistry from "@/components/ThemeRegistry";
-import ThemeBackground from "@/components/ThemeBackground";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+import ThemeBackground from "@/components/ThemeBackground";
+import ThemeRegistry from "@/components/ThemeRegistry";
+import { Box, Container } from "@mui/material";
 
 export const metadata = {
   title: "BitsMonster",
-  description: "Automated monster battle and management system",
+  description: "Sistema automatizado de gerenciamento e batalha de monstros",
 };
 
 export default function RootLayout({ children }) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
             }}
           >
             <Navbar />
-            <Container maxWidth="lg" sx={{ py: 4 }}>
+            <Container component="main" maxWidth="lg" sx={{ py: 4, flex: 1 }}>
               {children}
             </Container>
             <Footer />
