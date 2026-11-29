@@ -224,7 +224,7 @@ export default function UserMenu() {
 
         <MenuItem
           component={Link}
-          href="/gerenciar"
+          href="/monsters/my"
           onClick={() => setAnchorEl(null)}
           sx={{ mx: 1, borderRadius: itemRadius }}
         >

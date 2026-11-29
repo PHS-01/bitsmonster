@@ -30,7 +30,6 @@ import { useCallback, useEffect, useState } from "react";
 const NAV_ITEMS = [
   { label: "Início", href: "/" },
   { label: "Monstros", href: "/monsters" },
-  { label: "Times", href: "/teams" },
   { label: "Arena", href: "/battle" },
 ];
 
@@ -106,7 +105,6 @@ export default function Navbar() {
             gap: 1,
           }}
         >
-          {/* Esquerda: Botão mobile + Logo + Links desktop */}
           <Box
             sx={{
               display: "flex",
@@ -179,7 +177,6 @@ export default function Navbar() {
             </Box>
           </Box>
 
-          {/* Direita: Status + Tema + Usuário */}
           <Box
             sx={{
               display: "flex",
@@ -204,7 +201,6 @@ export default function Navbar() {
         </Toolbar>
       </AppBar>
 
-      {/* Menu lateral para dispositivos móveis */}
       <Drawer
         anchor="left"
         open={mobileOpen}

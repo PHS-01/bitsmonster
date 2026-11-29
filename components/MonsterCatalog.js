@@ -1,21 +1,17 @@
 "use client";
 
 import ElementLoader from "@/components/ElementLoader";
+import EmptyState from "@/components/EmptyState";
 import FilterGroup from "@/components/FilterGroup";
 import MonsterCard from "@/components/MonsterCard";
 import SearchBar from "@/components/SearchBar";
+import ThemedPagination from "@/components/ThemedPagination";
 import { ELEMENT_LIST, getElementConfig } from "@/lib/elements";
+import AddIcon from "@mui/icons-material/Add";
 import FilterListOffIcon from "@mui/icons-material/FilterListOff";
-import {
-  Alert,
-  Box,
-  Button,
-  Grid,
-  Pagination,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Grid, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import Link from "next/link";
 import { Suspense, use, useMemo, useRef, useState } from "react";
 
 const ITEMS_PER_PAGE = 8;
@@ -44,13 +40,17 @@ function MonsterListContent({
   page,
   onPageChange,
   onResetFilters,
+  emptyTitle,
+  emptyDescription,
+  createAction,
 }) {
   const { monsters, error } = use(monstersPromise);
   const theme = useTheme();
-
   const isPixelated = theme.custom?.pixelated ?? false;
   const isColored = theme.custom?.coloredStats ?? true;
   const isLightPixel = isPixelated && theme.palette.mode === "light";
+
+  const hasActiveFilters = Boolean(search.trim()) || selectedType !== "all";
 
   const filteredMonsters = useMemo(() => {
     const query = normalizeText(search.trim());
@@ -64,7 +64,7 @@ function MonsterListContent({
         ? "Sistema"
         : monster.profiles?.username || "Treinador";
 
-      const haystack = normalizeText(
+      return normalizeText(
         [
           monster.name,
           monster.description,
@@ -74,9 +74,7 @@ function MonsterListContent({
         ]
           .filter(Boolean)
           .join(" "),
-      );
-
-      return haystack.includes(query);
+      ).includes(query);
     });
   }, [monsters, search, selectedType]);
 
@@ -93,13 +91,11 @@ function MonsterListContent({
           ...(!isColored && {
             bgcolor: "background.paper",
             color: "text.primary",
-            "& .MuiAlert-icon": {
-              color: "text.primary",
-            },
+            "& .MuiAlert-icon": { color: "text.primary" },
           }),
         }}
       >
-        Não foi possível carregar o catálogo de monstros: {error}
+        Não foi possível carregar os monstros: {error}
       </Alert>
     );
   }
@@ -113,10 +109,6 @@ function MonsterListContent({
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
   );
-
-  const pixelShadow = isLightPixel
-    ? `2px 2px 0px ${theme.palette.text.primary}`
-    : "2px 2px 0px #040804";
 
   return (
     <>
@@ -135,82 +127,45 @@ function MonsterListContent({
             </Grid>
           ))}
         </Grid>
+      ) : hasActiveFilters ? (
+        <EmptyState
+          title="Nenhum monstro encontrado"
+          description="Tente outro termo ou limpe os filtros aplicados."
+          action={
+            <Button
+              variant="outlined"
+              startIcon={<FilterListOffIcon />}
+              onClick={onResetFilters}
+            >
+              Limpar filtros
+            </Button>
+          }
+        />
       ) : (
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 4, sm: 6 },
-            textAlign: "center",
-            bgcolor: "background.paper",
-            border: isPixelated ? "2px dashed" : "1px dashed",
-            borderColor: isLightPixel ? "text.primary" : "divider",
-            borderRadius: isPixelated ? 0 : 3,
-          }}
-        >
-          <Typography variant="h6" fontWeight={700} gutterBottom>
-            Nenhum monstro encontrado
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Tente outro termo ou limpe os filtros aplicados.
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<FilterListOffIcon />}
-            onClick={onResetFilters}
-          >
-            Limpar filtros
-          </Button>
-        </Paper>
+        <EmptyState
+          title={emptyTitle}
+          description={emptyDescription}
+          action={createAction}
+        />
       )}
 
-      {totalPages > 1 && (
-        <Box
-          sx={{
-            mt: 4,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <Pagination
-            count={totalPages}
-            page={currentPage}
-            onChange={onPageChange}
-            color="primary"
-            shape="rounded"
-            showFirstButton
-            showLastButton
-            sx={{
-              "& .MuiPaginationItem-root": {
-                bgcolor: "background.paper",
-                ...(isPixelated && {
-                  borderRadius: 0,
-                  border: "2px solid",
-                  borderColor: isLightPixel ? "text.primary" : "divider",
-                  boxShadow: pixelShadow,
-                }),
-                "&.Mui-selected": {
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  borderColor: isLightPixel ? "text.primary" : "primary.main",
-                  "&:hover": {
-                    bgcolor: "primary.dark",
-                  },
-                },
-              },
-            }}
-          />
-          <Typography variant="caption" color="text.secondary">
-            Página {currentPage} de {totalPages}
-          </Typography>
-        </Box>
-      )}
+      <ThemedPagination
+        count={totalPages}
+        page={currentPage}
+        onChange={onPageChange}
+      />
     </>
   );
 }
 
-export default function MonsterCatalog({ monstersPromise }) {
+export default function MonsterCatalog({
+  monstersPromise,
+  title = "Catálogo de Monstros",
+  createHref = null,
+  createLabel = "Novo monstro",
+  emptyTitle = "Nenhum monstro cadastrado",
+  emptyDescription = "Ainda não há criaturas disponíveis no catálogo.",
+}) {
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState("all");
   const [page, setPage] = useState(1);
@@ -227,9 +182,20 @@ export default function MonsterCatalog({ monstersPromise }) {
     setPage(1);
   }
 
+  const createAction = createHref ? (
+    <Button
+      component={Link}
+      href={createHref}
+      variant="contained"
+      startIcon={<AddIcon />}
+      sx={{ flexShrink: 0 }}
+    >
+      {createLabel}
+    </Button>
+  ) : null;
+
   return (
     <Box ref={topRef} sx={{ position: "relative", zIndex: 1 }}>
-      {/* Cabeçalho e barra de pesquisa carregam imediatamente */}
       <Box
         sx={{
           display: "flex",
@@ -241,21 +207,31 @@ export default function MonsterCatalog({ monstersPromise }) {
         }}
       >
         <Typography variant="h4" fontWeight={800}>
-          Catálogo de Monstros
+          {title}
         </Typography>
 
-        <SearchBar
-          value={search}
-          onChange={(val) => {
-            setSearch(val);
-            setPage(1);
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            width: { xs: "100%", sm: "auto" },
+            justifyContent: { xs: "space-between", sm: "flex-end" },
           }}
-          placeholder="Buscar por nome, tipo, criador..."
-          tooltip="Pesquisar monstros"
-        />
+        >
+          <SearchBar
+            value={search}
+            onChange={(val) => {
+              setSearch(val);
+              setPage(1);
+            }}
+            placeholder="Buscar por nome, tipo..."
+            tooltip="Pesquisar monstros"
+          />
+          {createAction}
+        </Box>
       </Box>
 
-      {/* Filtros elementais carregam imediatamente */}
       <Box sx={{ mb: 3 }}>
         <FilterGroup
           options={TYPE_OPTIONS}
@@ -267,7 +243,6 @@ export default function MonsterCatalog({ monstersPromise }) {
         />
       </Box>
 
-      {/* Apenas o corpo da lista suspende e exibe o ElementLoader */}
       <Suspense fallback={<ElementLoader minHeight="42vh" />}>
         <MonsterListContent
           monstersPromise={monstersPromise}
@@ -276,6 +251,9 @@ export default function MonsterCatalog({ monstersPromise }) {
           page={page}
           onPageChange={handlePageChange}
           onResetFilters={resetFilters}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          createAction={createAction}
         />
       </Suspense>
     </Box>
