@@ -21,6 +21,7 @@ import {
   MenuItem,
   Typography,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -45,6 +46,10 @@ const USER_STATUS_CONFIG = {
 
 export default function UserMenu() {
   const router = useRouter();
+  const theme = useTheme();
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+
   const [supabase] = useState(() => createClient());
 
   const [user, setUser] = useState(null);
@@ -129,6 +134,8 @@ export default function UserMenu() {
   }
 
   const currentUserStatus = USER_STATUS_CONFIG[userStatus];
+  const itemRadius = isPixelated ? 0 : 1;
+  const dividerSx = isLightPixel ? { borderColor: "text.primary" } : {};
 
   return (
     <>
@@ -197,7 +204,7 @@ export default function UserMenu() {
           </Box>
         </Box>
 
-        <Divider />
+        <Divider sx={dividerSx} />
 
         {/* Categoria: Gerenciamento */}
         <Typography
@@ -219,7 +226,7 @@ export default function UserMenu() {
           component={Link}
           href="/gerenciar"
           onClick={() => setAnchorEl(null)}
-          sx={{ mx: 1, borderRadius: 1 }}
+          sx={{ mx: 1, borderRadius: itemRadius }}
         >
           <ListItemIcon>
             <CatchingPokemonIcon fontSize="small" />
@@ -227,7 +234,7 @@ export default function UserMenu() {
           <ListItemText primary="Meus monstros" />
         </MenuItem>
 
-        <MenuItem disabled sx={{ mx: 1, borderRadius: 1 }}>
+        <MenuItem disabled sx={{ mx: 1, borderRadius: itemRadius }}>
           <ListItemIcon>
             <GroupsIcon fontSize="small" />
           </ListItemIcon>
@@ -237,7 +244,7 @@ export default function UserMenu() {
           </Typography>
         </MenuItem>
 
-        <Divider sx={{ my: 0.75 }} />
+        <Divider sx={{ my: 0.75, ...dividerSx }} />
 
         {/* Categoria: Conta */}
         <Typography
@@ -255,7 +262,7 @@ export default function UserMenu() {
           Conta
         </Typography>
 
-        <MenuItem disabled sx={{ mx: 1, borderRadius: 1 }}>
+        <MenuItem disabled sx={{ mx: 1, borderRadius: itemRadius }}>
           <ListItemIcon>
             <ManageAccountsIcon fontSize="small" />
           </ListItemIcon>
@@ -265,7 +272,7 @@ export default function UserMenu() {
           </Typography>
         </MenuItem>
 
-        <MenuItem disabled sx={{ mx: 1, borderRadius: 1 }}>
+        <MenuItem disabled sx={{ mx: 1, borderRadius: itemRadius }}>
           <ListItemIcon>
             <SettingsIcon fontSize="small" />
           </ListItemIcon>
@@ -275,7 +282,7 @@ export default function UserMenu() {
           </Typography>
         </MenuItem>
 
-        <Divider sx={{ mt: 1 }} />
+        <Divider sx={{ mt: 1, ...dividerSx }} />
 
         {/* Rodapé: Botão Sair expansível alinhado à direita */}
         <Box

@@ -1,25 +1,26 @@
 "use client";
 
-import {
-  Box,
-  Container,
-  Typography,
-  Divider,
-  IconButton,
-  Tooltip,
-} from "@mui/material";
-import GitHubIcon from "@mui/icons-material/GitHub";
+import AnimatedIconButton from "@/components/AnimatedIconButton";
 import CatchingPokemonIcon from "@mui/icons-material/CatchingPokemon";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import { Box, Container, Divider, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 
 export default function Footer() {
+  const theme = useTheme();
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+
   return (
     <Box
       component="footer"
       sx={{
+        position: "relative",
+        zIndex: 1,
         mt: "auto",
         bgcolor: "background.paper",
-        borderTop: "1px solid",
-        borderColor: "divider",
+        borderTop: isPixelated ? "2px solid" : "1px solid",
+        borderColor: isLightPixel ? "text.primary" : "divider",
         py: 3.5,
       }}
     >
@@ -52,31 +53,25 @@ export default function Footer() {
             </Typography>
           </Box>
 
-          <Tooltip title="Repositório do Projeto">
-            <IconButton
-              component="a"
-              href="https://github.com/PHS-01/bitsmonster"
-              target="_blank"
-              rel="noopener noreferrer"
-              size="small"
-              color="inherit"
-              aria-label="Repositório no GitHub"
-              sx={{
-                borderRadius: 1.5,
-                border: "1px solid",
-                borderColor: "divider",
-                "&:hover": {
-                  borderColor: "primary.main",
-                  color: "primary.main",
-                },
-              }}
-            >
-              <GitHubIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <AnimatedIconButton
+            component="a"
+            href="https://github.com/PHS-01/bitsmonster"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="small"
+            tooltip="Repositório do Projeto"
+            aria-label="Repositório no GitHub"
+          >
+            <GitHubIcon fontSize="small" />
+          </AnimatedIconButton>
         </Box>
 
-        <Divider sx={{ my: 2.5 }} />
+        <Divider
+          sx={{
+            my: 2.5,
+            ...(isLightPixel && { borderColor: "text.primary" }),
+          }}
+        />
 
         <Typography
           variant="caption"

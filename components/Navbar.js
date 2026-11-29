@@ -1,29 +1,31 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  AppBar,
-  Toolbar,
-  Box,
-  Typography,
-  IconButton,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Divider,
-} from "@mui/material";
-import SmartToyIcon from "@mui/icons-material/SmartToy";
-import MenuIcon from "@mui/icons-material/Menu";
-import CloseIcon from "@mui/icons-material/Close";
+import AnimatedIconButton from "@/components/AnimatedIconButton";
 import NavLink from "@/components/NavLink";
 import StatusIndicator from "@/components/StatusIndicator";
 import ThemeSelector from "@/components/ThemeSelector";
 import UserMenu from "@/components/UserMenu";
 import { createClient } from "@/lib/supabase/client";
+import CloseIcon from "@mui/icons-material/Close";
+import MenuIcon from "@mui/icons-material/Menu";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
+import {
+  AppBar,
+  Box,
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 
 const NAV_ITEMS = [
   { label: "Início", href: "/" },
@@ -52,6 +54,10 @@ const STATUS_CONFIG = {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const theme = useTheme();
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+
   const [dbStatus, setDbStatus] = useState("checking");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -84,8 +90,10 @@ export default function Navbar() {
         sx={{
           bgcolor: "background.paper",
           color: "text.primary",
-          borderBottom: "1px solid",
-          borderColor: "divider",
+          ...(isPixelated && {
+            borderBottom: "2px solid",
+            borderColor: isLightPixel ? "text.primary" : "divider",
+          }),
         }}
       >
         <Toolbar
@@ -107,19 +115,14 @@ export default function Navbar() {
               minWidth: 0,
             }}
           >
-            <IconButton
+            <AnimatedIconButton
               onClick={() => setMobileOpen(true)}
-              color="inherit"
+              rotate={false}
               aria-label="Abrir menu de navegação"
-              sx={{
-                display: { xs: "inline-flex", md: "none" },
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 1.5,
-              }}
+              sx={{ display: { xs: "inline-flex", md: "none" } }}
             >
               <MenuIcon />
-            </IconButton>
+            </AnimatedIconButton>
 
             <Box
               component={Link}
@@ -154,7 +157,6 @@ export default function Navbar() {
                 sx={{
                   fontWeight: 700,
                   fontSize: { xs: "1.05rem", sm: "1.25rem" },
-                  letterSpacing: "0.5px",
                 }}
               >
                 BitsMonster
@@ -213,6 +215,10 @@ export default function Navbar() {
             sx: {
               width: 260,
               bgcolor: "background.paper",
+              ...(isPixelated && {
+                borderRight: "2px solid",
+                borderColor: isLightPixel ? "text.primary" : "divider",
+              }),
             },
           },
         }}
@@ -248,12 +254,15 @@ export default function Navbar() {
             onClick={() => setMobileOpen(false)}
             aria-label="Fechar menu"
             size="small"
+            sx={{ borderRadius: isPixelated ? 0 : undefined }}
           >
             <CloseIcon />
           </IconButton>
         </Box>
 
-        <Divider />
+        <Divider
+          sx={{ ...(isLightPixel && { borderColor: "text.primary" }) }}
+        />
 
         <List sx={{ px: 1.5, py: 1 }}>
           {NAV_ITEMS.map((item) => {
@@ -271,7 +280,7 @@ export default function Navbar() {
                   selected={isActive}
                   onClick={() => setMobileOpen(false)}
                   sx={{
-                    borderRadius: 1.5,
+                    borderRadius: isPixelated ? 0 : 1.5,
                     "&.Mui-selected": {
                       bgcolor: "primary.main",
                       color: "primary.contrastText",

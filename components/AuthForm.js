@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -46,36 +47,16 @@ function traduzirErro(message = "") {
   return found ? found[1] : message || "Algo deu errado. Tente novamente.";
 }
 
-const folderTabSx = {
-  flex: 1,
-  minHeight: 48,
-  borderTopLeftRadius: 12,
-  borderTopRightRadius: 12,
-  border: "1px solid",
-  borderColor: "divider",
-  borderBottom: "none",
-  bgcolor: "action.hover",
-  color: "text.secondary",
-  fontWeight: 600,
-  textTransform: "none",
-  fontSize: "0.95rem",
-  transition: "background-color 0.2s ease, color 0.2s ease",
-  "&:hover": {
-    bgcolor: "action.selected",
-    color: "text.primary",
-  },
-  "&.Mui-selected": {
-    bgcolor: "background.paper",
-    color: "primary.main",
-    fontWeight: 700,
-    position: "relative",
-    zIndex: 1,
-  },
-};
-
 export default function AuthForm({ next = "/" }) {
   const router = useRouter();
+  const theme = useTheme();
   const [supabase] = useState(() => createClient());
+
+  const isPixelated = theme.custom?.pixelated ?? false;
+  const isColored = theme.custom?.coloredStats ?? true;
+  const isLightPixel = isPixelated && theme.palette.mode === "light";
+  const radius = theme.shape.borderRadius;
+  const borderColor = isLightPixel ? "text.primary" : "divider";
 
   const [tab, setTab] = useState("login");
   const [username, setUsername] = useState("");
@@ -88,6 +69,48 @@ export default function AuthForm({ next = "/" }) {
   const [success, setSuccess] = useState("");
 
   const isSignUp = tab === "signup";
+
+  const folderTabSx = {
+    flex: 1,
+    minHeight: 48,
+    borderTopLeftRadius: radius,
+    borderTopRightRadius: radius,
+    border: isPixelated ? "2px solid" : "1px solid",
+    borderColor,
+    borderBottom: "none",
+    bgcolor: "action.hover",
+    color: "text.secondary",
+    fontWeight: 600,
+    textTransform: "none",
+    fontSize: "0.95rem",
+    transition: "background-color 0.2s ease, color 0.2s ease",
+    "&:hover": {
+      bgcolor: "action.selected",
+      color: "text.primary",
+    },
+    "&.Mui-selected": {
+      bgcolor: "background.paper",
+      color: "primary.main",
+      fontWeight: 700,
+      position: "relative",
+      zIndex: 2,
+    },
+  };
+
+  const alertSx = {
+    borderRadius: isPixelated ? 0 : undefined,
+    ...(isPixelated && {
+      border: "2px solid",
+      borderColor,
+    }),
+    ...(!isColored && {
+      bgcolor: "background.default",
+      color: "text.primary",
+      "& .MuiAlert-icon": {
+        color: "text.primary",
+      },
+    }),
+  };
 
   function handleTabChange(_event, value) {
     if (!value || value === tab) return;
@@ -175,6 +198,8 @@ export default function AuthForm({ next = "/" }) {
   return (
     <Box
       sx={{
+        position: "relative",
+        zIndex: 1,
         maxWidth: 480,
         mx: "auto",
         mt: { xs: 2, sm: 5 },
@@ -192,8 +217,8 @@ export default function AuthForm({ next = "/" }) {
           },
           "& .MuiTabs-indicator": {
             height: 3,
-            borderRadius: "3px 3px 0 0",
-            zIndex: 2,
+            borderRadius: isPixelated ? 0 : "3px 3px 0 0",
+            zIndex: 3,
           },
         }}
       >
@@ -219,13 +244,26 @@ export default function AuthForm({ next = "/" }) {
       <Paper
         elevation={0}
         sx={{
-          mt: "-1px",
+          position: "relative",
+          zIndex: 1,
+          mt: isPixelated ? "-2px" : "-1px",
           p: { xs: 3, sm: 4.5 },
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: "0 0 12px 12px",
+          border: isPixelated ? "2px solid" : "1px solid",
+          borderColor,
+          borderRadius: isPixelated ? 0 : `0 0 ${radius}px ${radius}px`,
           bgcolor: "background.paper",
           overflow: "hidden",
+          ...(isLightPixel && {
+            boxShadow: `4px 4px 0px ${theme.palette.text.primary}`,
+          }),
+          ...(isPixelated &&
+            !isLightPixel && {
+              boxShadow: "4px 4px 0px #040804",
+            }),
+          ...(!isPixelated &&
+            theme.palette.mode === "dark" && {
+              boxShadow: `0 0 24px ${alpha(theme.palette.primary.main, 0.08)}`,
+            }),
         }}
       >
         {/* Folha animada (efeito de virar página de livro) */}
@@ -273,14 +311,14 @@ export default function AuthForm({ next = "/" }) {
               sx={{
                 width: 52,
                 height: 52,
-                borderRadius: "50%",
+                borderRadius: isPixelated ? 0 : "50%",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 bgcolor: "transparent",
                 color: "text.primary",
-                border: "1px solid",
-                borderColor: "divider",
+                border: isPixelated ? "2px solid" : "1px solid",
+                borderColor,
               }}
             >
               {isSignUp ? (
@@ -302,8 +340,16 @@ export default function AuthForm({ next = "/" }) {
             onSubmit={handleSubmit}
             sx={{ display: "flex", flexDirection: "column", gap: 2.25 }}
           >
-            {error && <Alert severity="error">{error}</Alert>}
-            {success && <Alert severity="success">{success}</Alert>}
+            {error && (
+              <Alert severity="error" sx={alertSx}>
+                {error}
+              </Alert>
+            )}
+            {success && (
+              <Alert severity="success" sx={alertSx}>
+                {success}
+              </Alert>
+            )}
 
             {isSignUp && (
               <TextField
@@ -351,7 +397,7 @@ export default function AuthForm({ next = "/" }) {
                           display: "inline-flex",
                           alignItems: "center",
                           gap: 0.5,
-                          color: "warning.main",
+                          color: !isColored ? "text.primary" : "warning.main",
                           fontWeight: 600,
                         }}
                       >
@@ -378,6 +424,7 @@ export default function AuthForm({ next = "/" }) {
                           showPassword ? "Ocultar senha" : "Mostrar senha"
                         }
                         sx={{
+                          borderRadius: isPixelated ? 0 : undefined,
                           color: showPassword
                             ? "primary.main"
                             : "text.disabled",
