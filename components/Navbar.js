@@ -2,8 +2,23 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { AppBar, Toolbar, Box, Typography } from "@mui/material";
+import { usePathname } from "next/navigation";
+import {
+  AppBar,
+  Toolbar,
+  Box,
+  Typography,
+  IconButton,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Divider,
+} from "@mui/material";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
+import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
 import NavLink from "@/components/NavLink";
 import StatusIndicator from "@/components/StatusIndicator";
 import ThemeSelector from "@/components/ThemeSelector";
@@ -36,7 +51,9 @@ const STATUS_CONFIG = {
 };
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [dbStatus, setDbStatus] = useState("checking");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const checkConnection = useCallback(async () => {
     setDbStatus("checking");
@@ -59,95 +76,225 @@ export default function Navbar() {
   const currentStatus = STATUS_CONFIG[dbStatus];
 
   return (
-    <AppBar
-      position="sticky"
-      color="inherit"
-      elevation={0}
-      sx={{
-        bgcolor: "background.paper",
-        color: "text.primary",
-        borderBottom: "1px solid",
-        borderColor: "divider",
-      }}
-    >
-      <Toolbar
+    <>
+      <AppBar
+        position="sticky"
+        color="inherit"
+        elevation={0}
         sx={{
-          width: "100%",
-          px: { xs: 2, sm: 4 },
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 2,
-          flexWrap: "wrap",
-          py: { xs: 1, sm: 0 },
+          bgcolor: "background.paper",
+          color: "text.primary",
+          borderBottom: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <Toolbar
+          sx={{
+            width: "100%",
+            px: { xs: 1.5, sm: 4 },
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          {/* Esquerda: Botão mobile + Logo + Links desktop */}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: { xs: 1, md: 4 },
+              minWidth: 0,
+            }}
+          >
+            <IconButton
+              onClick={() => setMobileOpen(true)}
+              color="inherit"
+              aria-label="Abrir menu de navegação"
+              sx={{
+                display: { xs: "inline-flex", md: "none" },
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 1.5,
+              }}
+            >
+              <MenuIcon />
+            </IconButton>
+
+            <Box
+              component={Link}
+              href="/"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 0.75, sm: 1 },
+                textDecoration: "none",
+                color: "primary.main",
+                flexShrink: 0,
+                transition: "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
+                "&:hover": {
+                  transform: "scale(1.05)",
+                  "& .logo-icon": {
+                    transform: "rotate(-10deg)",
+                  },
+                },
+              }}
+            >
+              <SmartToyIcon
+                className="logo-icon"
+                sx={{
+                  fontSize: { xs: 24, sm: 28 },
+                  transition:
+                    "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
+                }}
+              />
+              <Typography
+                variant="h6"
+                component="span"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: "1.05rem", sm: "1.25rem" },
+                  letterSpacing: "0.5px",
+                }}
+              >
+                BitsMonster
+              </Typography>
+            </Box>
+
+            <Box
+              component="nav"
+              sx={{
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
+              {NAV_ITEMS.map((item) => (
+                <NavLink key={item.href} href={item.href}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </Box>
+          </Box>
+
+          {/* Direita: Status + Tema + Usuário */}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: { xs: 0.75, sm: 1.5 },
+              flexShrink: 0,
+            }}
+          >
+            <Box
+              onClick={checkConnection}
+              sx={{ display: "inline-flex", cursor: "pointer" }}
+            >
+              <StatusIndicator
+                color={currentStatus.color}
+                label={currentStatus.label}
+                pulse={currentStatus.pulse}
+              />
+            </Box>
+            <ThemeSelector />
+            <UserMenu />
+          </Box>
+        </Toolbar>
+      </AppBar>
+
+      {/* Menu lateral para dispositivos móveis */}
+      <Drawer
+        anchor="left"
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        sx={{ display: { xs: "block", md: "none" } }}
+        slotProps={{
+          paper: {
+            sx: {
+              width: 260,
+              bgcolor: "background.paper",
+            },
+          },
         }}
       >
         <Box
-          sx={{ display: "flex", alignItems: "center", gap: { xs: 2, sm: 4 } }}
+          sx={{
+            px: 2,
+            py: 1.5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
         >
           <Box
             component={Link}
             href="/"
+            onClick={() => setMobileOpen(false)}
             sx={{
               display: "flex",
               alignItems: "center",
               gap: 1,
               textDecoration: "none",
               color: "primary.main",
-              transition: "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-              "&:hover": {
-                transform: "scale(1.05)",
-                "& .logo-icon": {
-                  transform: "rotate(-10deg)",
-                },
-              },
             }}
           >
-            <SmartToyIcon
-              className="logo-icon"
-              sx={{
-                fontSize: 28,
-                transition: "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-              }}
-            />
-            <Typography
-              variant="h6"
-              component="span"
-              sx={{
-                fontWeight: 700,
-                letterSpacing: "0.5px",
-              }}
-            >
+            <SmartToyIcon sx={{ fontSize: 26 }} />
+            <Typography variant="h6" fontWeight={700}>
               BitsMonster
             </Typography>
           </Box>
 
-          <Box
-            component="nav"
-            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+          <IconButton
+            onClick={() => setMobileOpen(false)}
+            aria-label="Fechar menu"
+            size="small"
           >
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.href} href={item.href}>
-                {item.label}
-              </NavLink>
-            ))}
-          </Box>
+            <CloseIcon />
+          </IconButton>
         </Box>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Box
-            onClick={checkConnection}
-            sx={{ display: "inline-flex", cursor: "pointer" }}
-          >
-            <StatusIndicator
-              color={currentStatus.color}
-              label={currentStatus.label}
-              pulse={currentStatus.pulse}
-            />
-          </Box>
-          <ThemeSelector />
-          <UserMenu />
-        </Box>
-      </Toolbar>
-    </AppBar>
+        <Divider />
+
+        <List sx={{ px: 1.5, py: 1 }}>
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
+
+            return (
+              <ListItem key={item.href} disablePadding sx={{ mb: 0.5 }}>
+                <ListItemButton
+                  component={Link}
+                  href={item.href}
+                  selected={isActive}
+                  onClick={() => setMobileOpen(false)}
+                  sx={{
+                    borderRadius: 1.5,
+                    "&.Mui-selected": {
+                      bgcolor: "primary.main",
+                      color: "primary.contrastText",
+                      "&:hover": {
+                        bgcolor: "primary.dark",
+                      },
+                    },
+                  }}
+                >
+                  <ListItemText
+                    primary={item.label}
+                    slotProps={{
+                      primary: {
+                        fontWeight: isActive ? 700 : 500,
+                      },
+                    }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
+        </List>
+      </Drawer>
+    </>
   );
 }
