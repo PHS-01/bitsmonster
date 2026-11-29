@@ -43,13 +43,13 @@ const DEVELOPERS = [
   {
     name: "Pedro Henrique da Silva",
     initials: "PH",
-    bio: "Depois colocar uma bio aqui",
+    bio: "Sou um inspirante a desenvolvedor Full-Stack, gamedev e desing grafico. Atualmente, sou estudante no curso de BSI.",
     github: "https://github.com/PHS-01",
   },
   {
     name: "Jezreel Asaias",
     initials: "JA",
-    bio: "Depois colocar uma bio aqui",
+    bio: "Transformando café em código e aprendendo algo novo todos os dias. Desenvolvedor em início de carreira.",
     github: "https://github.com/Jezreel-Asaias",
   },
 ];
