@@ -1,53 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import AnimatedIconButton from "@/components/AnimatedIconButton";
+import { useAppTheme } from "@/components/ThemeRegistry";
+import { THEMES } from "@/lib/theme";
+import BoltIcon from "@mui/icons-material/Bolt";
+import CheckIcon from "@mui/icons-material/Check";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import PaletteIcon from "@mui/icons-material/Palette";
+import VideogameAssetIcon from "@mui/icons-material/VideogameAsset";
 import {
-  Menu,
-  MenuItem,
+  Divider,
   ListItemIcon,
   ListItemText,
   ListSubheader,
-  Divider,
+  Menu,
+  MenuItem,
 } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import VideogameAssetIcon from "@mui/icons-material/VideogameAsset";
-import BoltIcon from "@mui/icons-material/Bolt";
-import CheckIcon from "@mui/icons-material/Check";
-import { useAppTheme } from "@/components/ThemeRegistry";
-import AnimatedIconButton from "@/components/AnimatedIconButton";
+import { useMemo, useState } from "react";
 
-const THEME_GROUPS = [
-  {
-    category: "Standard",
-    items: [
-      { id: "light", label: "Classic Light", icon: LightModeIcon },
-      { id: "dark", label: "Classic Dark", icon: DarkModeIcon },
-    ],
-  },
-  {
-    category: "Game Boy",
-    items: [
-      { id: "gameboy", label: "Game Boy Classic", icon: VideogameAssetIcon },
-      { id: "gameboyDark", label: "Game Boy Dark", icon: VideogameAssetIcon },
-    ],
-  },
-  {
-    category: "Vaporwave",
-    items: [{ id: "neon", label: "Vice City Neon", icon: BoltIcon }],
-  },
-];
-
-const ALL_THEMES = THEME_GROUPS.flatMap((group) => group.items);
+const THEME_ICONS = {
+  light: LightModeIcon,
+  dark: DarkModeIcon,
+  gameboy: VideogameAssetIcon,
+  gameboyDark: VideogameAssetIcon,
+  neon: BoltIcon,
+};
 
 export default function ThemeSelector() {
   const { themeName, setThemeName } = useAppTheme();
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
 
-  const currentTheme =
-    ALL_THEMES.find((t) => t.id === themeName) || ALL_THEMES[1];
-  const ActiveIcon = currentTheme.icon;
+  const groupedThemes = useMemo(() => {
+    const groups = new Map();
+
+    Object.values(THEMES).forEach((theme) => {
+      const category = theme.category || "Temas";
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(theme);
+    });
+
+    return Array.from(groups.entries());
+  }, []);
+
+  const currentTheme = THEMES[themeName] || THEMES.dark;
+  const ActiveIcon = THEME_ICONS[currentTheme.id] || PaletteIcon;
 
   const handleOpen = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
@@ -60,9 +58,9 @@ export default function ThemeSelector() {
   return (
     <>
       <AnimatedIconButton
-        tooltip={`${currentTheme.label}`}
+        tooltip={`Tema: ${currentTheme.label}`}
         onClick={handleOpen}
-        aria-label="Select theme"
+        aria-label="Selecionar tema"
         aria-controls={open ? "theme-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
@@ -83,28 +81,28 @@ export default function ThemeSelector() {
           },
         }}
       >
-        {THEME_GROUPS.flatMap((group, index) => {
+        {groupedThemes.flatMap(([category, items], index) => {
           const elements = [];
 
           if (index > 0) {
-            elements.push(<Divider key={`div-${group.category}`} />);
+            elements.push(<Divider key={`div-${category}`} />);
           }
 
           elements.push(
             <ListSubheader
-              key={`sub-${group.category}`}
+              key={`sub-${category}`}
               sx={{
                 lineHeight: "32px",
                 fontWeight: "bold",
                 bgcolor: "transparent",
               }}
             >
-              {group.category}
+              {category}
             </ListSubheader>,
           );
 
-          group.items.forEach((item) => {
-            const ItemIcon = item.icon;
+          items.forEach((item) => {
+            const ItemIcon = THEME_ICONS[item.id] || PaletteIcon;
             const isSelected = themeName === item.id;
 
             elements.push(
@@ -116,7 +114,7 @@ export default function ThemeSelector() {
                 <ListItemIcon>
                   <ItemIcon
                     fontSize="small"
-                    color={isSelected ? "primary" : "inherit"}
+                    color={isSelected ? "primary" : undefined}
                   />
                 </ListItemIcon>
                 <ListItemText primary={item.label} />
