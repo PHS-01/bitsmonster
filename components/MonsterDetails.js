@@ -1,6 +1,6 @@
 "use client";
 
-import ExpandableButton from "@/components/ExpandableButton";
+import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
 import { getElementConfig } from "@/lib/elements";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PersonIcon from "@mui/icons-material/Person";

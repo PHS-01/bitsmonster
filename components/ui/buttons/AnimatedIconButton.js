@@ -1,7 +1,6 @@
 "use client";
 
 import { IconButton, Tooltip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 import { forwardRef } from "react";
 
@@ -12,41 +11,30 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     href,
     rotate = true,
     bordered = true,
+    className = "",
     sx = {},
     ...props
   },
   ref,
 ) {
-  const theme = useTheme();
-  const isPixelated = theme.custom?.pixelated ?? false;
-  const isLightMode = theme.palette.mode === "light";
-
-  const pixelBorderColor = isLightMode ? "text.primary" : "divider";
-  const pixelShadow = isLightMode
-    ? `2px 2px 0px ${theme.palette.text.primary}`
-    : "2px 2px 0px #040804";
-
   const button = (
     <IconButton
       ref={ref}
       color="inherit"
+      className={`${bordered ? "bordered" : ""} ${className}`.trim()}
       {...(href ? { component: Link, href } : {})}
       sx={{
         ...(bordered && {
-          border: isPixelated ? "2px solid" : "1px solid",
-          borderRadius: isPixelated ? 0 : 1.5,
-          borderColor: isPixelated ? pixelBorderColor : "divider",
-          ...(isPixelated && { boxShadow: pixelShadow }),
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 1.5,
         }),
         transition:
           "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s",
         "&:hover": {
           transform: rotate ? "scale(1.1) rotate(12deg)" : "scale(1.1)",
           backgroundColor: "action.hover",
-          ...(bordered && {
-            borderColor:
-              isPixelated && isLightMode ? "text.primary" : "primary.main",
-          }),
+          ...(bordered && { borderColor: "primary.main" }),
         },
         ...sx,
       }}
@@ -56,13 +44,15 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     </IconButton>
   );
 
-  if (!tooltip) return button;
-
-  return (
-    <Tooltip title={tooltip} arrow>
-      {button}
-    </Tooltip>
-  );
+  if (!tooltip) {
+    return button;
+  } else {
+    return (
+      <Tooltip title={tooltip} arrow>
+        {button}
+      </Tooltip>
+    );
+  }
 });
 
 export default AnimatedIconButton;

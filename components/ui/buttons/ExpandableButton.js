@@ -1,7 +1,6 @@
 "use client";
 
 import { Box, ButtonBase } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 import { forwardRef } from "react";
 
@@ -14,25 +13,16 @@ const ExpandableButton = forwardRef(function ExpandableButton(
     href,
     color = "primary",
     rotateIcon = true,
+    className = "",
     sx = {},
     ...props
   },
   ref,
 ) {
-  const theme = useTheme();
-  const isPixelated = theme.custom?.pixelated ?? false;
-  const isColored = theme.custom?.coloredStats ?? true;
-  const isLightMode = theme.palette.mode === "light";
-
-  const activeColor = !isColored ? "primary" : color;
-  const pixelBorderColor = isLightMode ? "text.primary" : "divider";
-  const pixelShadow = isLightMode
-    ? `2px 2px 0px ${theme.palette.text.primary}`
-    : "2px 2px 0px #040804";
-
   return (
     <ButtonBase
       ref={ref}
+      className={`expandable-btn ${className}`.trim()}
       {...(href ? { component: Link, href } : {})}
       aria-label={label}
       sx={{
@@ -42,14 +32,11 @@ const ExpandableButton = forwardRef(function ExpandableButton(
         height: 40,
         minWidth: 40,
         px: { xs: 1.5, sm: 1 },
-        border: isPixelated ? "2px solid" : "1px solid",
-        borderRadius: isPixelated ? 0 : 1.5,
-        borderColor: isPixelated
-          ? pixelBorderColor
-          : { xs: `${activeColor}.main`, sm: "divider" },
-        bgcolor: { xs: `${activeColor}.main`, sm: "background.paper" },
-        color: { xs: `${activeColor}.contrastText`, sm: "inherit" },
-        ...(isPixelated && { boxShadow: pixelShadow }),
+        border: "1px solid",
+        borderRadius: 1.5, // Vira 0px automaticamente quando theme.shape.borderRadius for 0
+        borderColor: { xs: `${color}.main`, sm: "divider" },
+        bgcolor: { xs: `${color}.main`, sm: "background.paper" },
+        color: { xs: `${color}.contrastText`, sm: "inherit" },
         overflow: "hidden",
         transition: `background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, padding 0.3s ${SPRING}, transform 0.15s ease`,
         "& .btn-icon": {
@@ -73,10 +60,9 @@ const ExpandableButton = forwardRef(function ExpandableButton(
         },
         "&:hover, &:focus-visible": {
           px: 1.5,
-          bgcolor: `${activeColor}.main`,
-          borderColor:
-            isPixelated && isLightMode ? "text.primary" : `${activeColor}.main`,
-          color: `${activeColor}.contrastText`,
+          bgcolor: `${color}.main`,
+          borderColor: `${color}.main`,
+          color: `${color}.contrastText`,
           "& .btn-icon": {
             transform: rotateIcon
               ? "rotate(-12deg) scale(1.08)"
@@ -88,12 +74,6 @@ const ExpandableButton = forwardRef(function ExpandableButton(
             ml: 1,
           },
         },
-        ...(isPixelated && {
-          "&:active": {
-            transform: "translate(1px, 1px)",
-            boxShadow: "none",
-          },
-        }),
         ...sx,
       }}
       {...props}

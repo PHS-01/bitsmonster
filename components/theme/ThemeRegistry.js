@@ -1,6 +1,6 @@
 "use client";
 
-import { buildAppTheme, colorSchemes } from "@/lib/theme";
+import { buildAppTheme, THEMES } from "@/lib/theme";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -23,7 +23,7 @@ export default function ThemeRegistry({ children }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem(STORAGE_KEY);
 
-    if (savedTheme && colorSchemes[savedTheme]) {
+    if (savedTheme && THEMES[savedTheme]) {
       setThemeNameState(savedTheme);
     } else {
       const prefersLight = window.matchMedia(
@@ -36,6 +36,7 @@ export default function ThemeRegistry({ children }) {
   }, []);
 
   const setThemeName = (newTheme) => {
+    if (!THEMES[newTheme]) return;
     setThemeNameState(newTheme);
     localStorage.setItem(STORAGE_KEY, newTheme);
   };

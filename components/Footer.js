@@ -1,6 +1,6 @@
 "use client";
 
-import AnimatedIconButton from "@/components/AnimatedIconButton";
+import AnimatedIconButton from "@/components/ui/buttons/AnimatedIconButton";
 import CatchingPokemonIcon from "@mui/icons-material/CatchingPokemon";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { Box, Container, Divider, Typography } from "@mui/material";

@@ -1,7 +1,6 @@
 "use client";
 
 import { Box, Tooltip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { keyframes } from "@mui/system";
 
 const ripple = keyframes`
@@ -28,47 +27,36 @@ export default function StatusIndicator({
   label,
   pulse = false,
   size = 10,
+  onClick,
 }) {
-  const theme = useTheme();
-  const isPixelated = theme.custom?.pixelated ?? false;
-  const isColored = theme.custom?.coloredStats ?? true;
-
-  const resolvedColor = !isColored
-    ? color === "disabled"
-      ? "text.disabled"
-      : "text.primary"
-    : COLOR_MAP[color] || color;
-
-  const radius = isPixelated ? 0 : "50%";
-
   const indicator = (
     <Box
       role="status"
       aria-label={label || `Status: ${color}`}
+      onClick={onClick}
       sx={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
         p: 1,
-        cursor: "default",
+        cursor: onClick ? "pointer" : "default",
       }}
     >
       <Box
+        className={`status-dot ${color === "disabled" ? "disabled" : ""}`.trim()}
         sx={{
           position: "relative",
           width: size,
           height: size,
-          borderRadius: radius,
-          backgroundColor: resolvedColor,
-          border: isPixelated ? "1px solid" : "none",
-          borderColor: "text.primary",
+          borderRadius: "50%",
+          backgroundColor: COLOR_MAP[color] || color,
           transition: "background-color 0.3s ease",
           ...(pulse && {
             "&::after": {
               content: '""',
               position: "absolute",
               inset: 0,
-              borderRadius: radius,
+              borderRadius: "inherit",
               backgroundColor: "inherit",
               animation: `${ripple} 1.8s infinite ease-out`,
             },
@@ -78,11 +66,13 @@ export default function StatusIndicator({
     </Box>
   );
 
-  if (!label) return indicator;
-
-  return (
-    <Tooltip title={label} arrow>
-      {indicator}
-    </Tooltip>
-  );
+  if (!label) {
+    return indicator;
+  } else {
+    return (
+      <Tooltip title={label} arrow>
+        {indicator}
+      </Tooltip>
+    );
+  }
 }
