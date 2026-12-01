@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
-import ThemeBackground from "@/components/ThemeBackground";
-import ThemeRegistry from "@/components/ThemeRegistry";
+import Navbar from "@/components/layout/Navbar";
+import ThemeBackground from "@/components/theme/ThemeBackground";
+import ThemeRegistry from "@/components/theme/ThemeRegistry";
 import { Box, Container } from "@mui/material";
 
 export const metadata = {
