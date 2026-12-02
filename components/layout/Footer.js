@@ -1,26 +1,20 @@
 "use client";
 
 import AnimatedIconButton from "@/components/ui/buttons/AnimatedIconButton";
-import CatchingPokemonIcon from "@mui/icons-material/CatchingPokemon";
+import BrandLogo from "@/components/ui/display/BrandLogo";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { Box, Container, Divider, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 
 export default function Footer() {
-  const theme = useTheme();
-  const isPixelated = theme.custom?.pixelated ?? false;
-  const isLightPixel = isPixelated && theme.palette.mode === "light";
-
   return (
     <Box
       component="footer"
+      className="app-footer"
       sx={{
-        position: "relative",
-        zIndex: 1,
         mt: "auto",
         bgcolor: "background.paper",
-        borderTop: isPixelated ? "2px solid" : "1px solid",
-        borderColor: isLightPixel ? "text.primary" : "divider",
+        borderTop: "1px solid",
+        borderColor: "divider",
         py: 3.5,
       }}
     >
@@ -35,19 +29,7 @@ export default function Footer() {
           }}
         >
           <Box>
-            <Box
-              sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}
-            >
-              <CatchingPokemonIcon color="primary" fontSize="small" />
-              <Typography
-                variant="h6"
-                fontWeight="bold"
-                color="primary.main"
-                sx={{ lineHeight: 1.2 }}
-              >
-                BitsMonster
-              </Typography>
-            </Box>
+            <BrandLogo sx={{ mb: 0.5 }} />
             <Typography variant="body2" color="text.secondary">
               Crie monstros personalizados e batalhe na arena.
             </Typography>
@@ -62,16 +44,11 @@ export default function Footer() {
             tooltip="Repositório do Projeto"
             aria-label="Repositório no GitHub"
           >
-            <GitHubIcon fontSize="small" />
+            <GitHubIcon />
           </AnimatedIconButton>
         </Box>
 
-        <Divider
-          sx={{
-            my: 2.5,
-            ...(isLightPixel && { borderColor: "text.primary" }),
-          }}
-        />
+        <Divider sx={{ my: 2.5 }} />
 
         <Typography
           variant="caption"

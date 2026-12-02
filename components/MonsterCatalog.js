@@ -1,6 +1,6 @@
 "use client";
 
-import ElementLoader from "@/components/ElementLoader";
+import ElementLoader from "@/components/ui/feedback/ElementLoader";
 import EmptyState from "@/components/EmptyState";
 import FilterGroup from "@/components/FilterGroup";
 import MonsterCard from "@/components/MonsterCard";
