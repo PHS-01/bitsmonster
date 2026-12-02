@@ -1,35 +1,22 @@
-import Footer from "@/components/Footer";
-import Navbar from "@/components/layout/Navbar";
+import AppShell from "@/components/layout/AppShell";
 import ThemeBackground from "@/components/theme/ThemeBackground";
 import ThemeRegistry from "@/components/theme/ThemeRegistry";
-import { Box, Container } from "@mui/material";
 
 export const metadata = {
-  title: "BitsMonster",
+  title: {
+    default: "BitsMonster",
+    template: "%s | BitsMonster",
+  },
   description: "Sistema automatizado de gerenciamento e batalha de monstros",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <ThemeRegistry>
           <ThemeBackground />
-          <Box
-            sx={{
-              position: "relative",
-              zIndex: 1,
-              minHeight: "100vh",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Navbar />
-            <Container component="main" maxWidth="lg" sx={{ py: 4, flex: 1 }}>
-              {children}
-            </Container>
-            <Footer />
-          </Box>
+          <AppShell>{children}</AppShell>
         </ThemeRegistry>
       </body>
     </html>
