@@ -1,4 +1,5 @@
-import MonsterCatalog from "@/components/MonsterCatalog";
+import PageSection from "@/components/layout/PageSection";
+import MonsterCatalog from "@/components/monsters/MonsterCatalog";
 import { createClient } from "@/lib/supabase/server";
 import { Container } from "@mui/material";
 
@@ -17,7 +18,6 @@ async function getMonstersWithCreators(supabase) {
     return { monsters: data ?? [], error: null };
   }
 
-  // Fallback caso a FK de user_id aponte para auth.users em vez de public.profiles
   const { data: rawMonsters, error: fallbackError } = await supabase
     .from("monsters")
     .select("*")
@@ -57,7 +57,12 @@ export default async function MonstersPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 4 } }}>
-      <MonsterCatalog monstersPromise={monstersPromise} />
+      <PageSection
+        title="Catálogo de Monstros"
+        subtitle="Explore, pesquise e filtre todas as criaturas disponíveis."
+      >
+        <MonsterCatalog monstersPromise={monstersPromise} />
+      </PageSection>
     </Container>
   );
 }

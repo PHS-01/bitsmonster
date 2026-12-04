@@ -1,8 +1,10 @@
-import MonsterDetails from "@/components/MonsterDetails";
+import MonsterDetails from "@/components/monsters/MonsterDetails";
 import { createClient } from "@/lib/supabase/server";
+import { Container } from "@mui/material";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
-async function getMonsterById(id) {
+const getMonsterById = cache(async (id) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("monsters")
@@ -16,7 +18,7 @@ async function getMonsterById(id) {
   }
 
   return data;
-}
+});
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -41,5 +43,9 @@ export default async function MonsterDetailsPage({ params }) {
     notFound();
   }
 
-  return <MonsterDetails monster={monster} />;
+  return (
+    <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 5 } }}>
+      <MonsterDetails monster={monster} />
+    </Container>
+  );
 }

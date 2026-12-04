@@ -6,12 +6,33 @@ import { forwardRef } from "react";
 
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 
+const SIZES = {
+  medium: {
+    height: 40,
+    minWidth: 40,
+    pxRest: { xs: 1.5, sm: 1 },
+    pxHover: 1.5,
+    fontSize: "0.875rem",
+    maxWidth: "180px",
+  },
+  large: {
+    height: 48,
+    minWidth: 48,
+    pxRest: { xs: 2.25, sm: 1.5 },
+    pxHover: 2.25,
+    fontSize: "0.95rem",
+    maxWidth: "240px",
+  },
+};
+
 const ExpandableButton = forwardRef(function ExpandableButton(
   {
     children,
     label,
     href,
     color = "primary",
+    size = "medium",
+    fullWidth = false,
     rotateIcon = true,
     className = "",
     sx = {},
@@ -19,6 +40,8 @@ const ExpandableButton = forwardRef(function ExpandableButton(
   },
   ref,
 ) {
+  const s = SIZES[size] || SIZES.medium;
+
   return (
     <ButtonBase
       ref={ref}
@@ -29,11 +52,12 @@ const ExpandableButton = forwardRef(function ExpandableButton(
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        height: 40,
-        minWidth: 40,
-        px: { xs: 1.5, sm: 1 },
+        width: fullWidth ? "100%" : "auto",
+        height: s.height,
+        minWidth: s.minWidth,
+        px: fullWidth ? s.pxHover : s.pxRest,
         border: "1px solid",
-        borderRadius: 1.5, // Vira 0px automaticamente quando theme.shape.borderRadius for 0
+        borderRadius: 1.5,
         borderColor: { xs: `${color}.main`, sm: "divider" },
         bgcolor: { xs: `${color}.main`, sm: "background.paper" },
         color: { xs: `${color}.contrastText`, sm: "inherit" },
@@ -48,18 +72,18 @@ const ExpandableButton = forwardRef(function ExpandableButton(
         "& .btn-label": {
           display: "inline-block",
           fontFamily: "inherit",
-          fontSize: "0.875rem",
+          fontSize: s.fontSize,
           fontWeight: 600,
           lineHeight: 1,
-          maxWidth: { xs: "180px", sm: "0px" },
-          opacity: { xs: 1, sm: 0 },
-          ml: { xs: 1, sm: 0 },
+          maxWidth: fullWidth ? s.maxWidth : { xs: s.maxWidth, sm: "0px" },
+          opacity: fullWidth ? 1 : { xs: 1, sm: 0 },
+          ml: fullWidth ? 1 : { xs: 1, sm: 0 },
           overflow: "hidden",
           whiteSpace: "nowrap",
           transition: `max-width 0.3s ${SPRING}, opacity 0.2s ease, margin-left 0.3s ${SPRING}`,
         },
         "&:hover, &:focus-visible": {
-          px: 1.5,
+          px: s.pxHover,
           bgcolor: `${color}.main`,
           borderColor: `${color}.main`,
           color: `${color}.contrastText`,
@@ -69,7 +93,7 @@ const ExpandableButton = forwardRef(function ExpandableButton(
               : "scale(1.08)",
           },
           "& .btn-label": {
-            maxWidth: "180px",
+            maxWidth: s.maxWidth,
             opacity: 1,
             ml: 1,
           },
