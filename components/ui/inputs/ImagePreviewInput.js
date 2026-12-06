@@ -15,6 +15,7 @@ export default function ImagePreviewInput({
   name = "monstro",
   label = "URL da imagem",
   placeholder = "https://...",
+  hideInput = false,
 }) {
   const element = getElementConfig(type);
   const trimmed = value.trim();
@@ -55,17 +56,19 @@ export default function ImagePreviewInput({
         </Box>
       </SurfaceCard>
 
-      <TextField
-        label={label}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
-        error={invalid}
-        helperText={
-          invalid ? "A URL deve começar com http://, https:// ou /." : " "
-        }
-        fullWidth
-      />
+      {!hideInput && (
+        <TextField
+          label={label}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange?.(e.target.value)}
+          error={invalid}
+          helperText={
+            invalid ? "A URL deve começar com http://, https:// ou /." : " "
+          }
+          fullWidth
+        />
+      )}
     </Box>
   );
 }
