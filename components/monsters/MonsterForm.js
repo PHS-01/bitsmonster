@@ -34,6 +34,12 @@ const STAT_CONFIG = [
   { key: "speed", label: "Velocidade", color: "warning" },
 ];
 
+// Encurta textos longos (ex.: URL da imagem) só para exibição
+function shorten(text, max = 60) {
+  if (!text) return "";
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
 function toInitial(monster) {
   return {
     name: monster?.name ?? "",
@@ -145,6 +151,7 @@ export default function MonsterForm({ mode = "create", monster }) {
         <SurfaceCard
           sx={{
             flex: 1,
+            minWidth: 0,
             p: { xs: 3, sm: 4 },
             display: "flex",
             flexDirection: "column",
@@ -156,8 +163,8 @@ export default function MonsterForm({ mode = "create", monster }) {
             label="Imagem"
             editable={isEdit}
             display={
-              <Typography variant="body2" noWrap>
-                {values.image_url || "Sem imagem"}
+              <Typography variant="body2" noWrap title={values.image_url}>
+                {shorten(values.image_url) || "Sem imagem"}
               </Typography>
             }
           >
