@@ -53,7 +53,7 @@ export default function DropdownMenu({
       }}
     >
       {header}
-      {header && <Divider />}
+      {header && (groups.length > 0 || !footer) && <Divider />}
 
       {groups.flatMap((group, groupIndex) => [
         ...(groupIndex > 0
