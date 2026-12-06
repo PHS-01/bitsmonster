@@ -1,7 +1,7 @@
 "use client";
 
 import StatusIndicator from "@/components/ui/feedback/StatusIndicator";
-import { createClient } from "@/lib/supabase/client";
+import { checkDbConnection } from "@/lib/supabase/actionsStatus";
 import { useCallback, useEffect, useState } from "react";
 
 const DB_STATUS_CONFIG = {
@@ -27,13 +27,15 @@ export default function DbStatusIndicator() {
 
   const checkConnection = useCallback(async () => {
     setStatus("checking");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("monsters")
-        .select("id", { count: "exact", head: true });
 
-      setStatus(error ? "offline" : "online");
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setStatus("offline");
+      return;
+    }
+
+    try {
+      const { online } = await checkDbConnection();
+      setStatus(online ? "online" : "offline");
     } catch {
       setStatus("offline");
     }
