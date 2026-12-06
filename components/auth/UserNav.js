@@ -2,41 +2,49 @@
 
 import UserMenu from "@/components/auth/UserMenu";
 import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
-import { createClient } from "@/lib/supabase/client";
+import { getCurrentProfile } from "@/lib/supabase/profiles";
 import LoginIcon from "@mui/icons-material/Login";
 import { CircularProgress } from "@mui/material";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function UserNav() {
-  const [supabase] = useState(() => createClient());
-  const [user, setUser] = useState(null);
+  const pathname = usePathname();
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
-      setLoading(false);
-    });
+    let active = true;
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    getCurrentProfile()
+      .then(({ data }) => {
+        if (!active) return;
+        setProfile(data ?? null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setProfile(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    return () => subscription.unsubscribe();
-  }, [supabase]);
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   if (loading) {
     return <CircularProgress size={20} />;
-  } else if (!user) {
+  }
+
+  if (!profile) {
     return (
       <ExpandableButton href="/auth" label="Entrar">
         <LoginIcon />
       </ExpandableButton>
     );
-  } else {
-    return <UserMenu user={user} />;
   }
+
+  return <UserMenu user={profile} onSignOut={() => setProfile(null)} />;
 }

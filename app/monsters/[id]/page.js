@@ -1,20 +1,14 @@
 import MonsterDetails from "@/components/monsters/MonsterDetails";
-import { createClient } from "@/lib/supabase/server";
+import { getMonsterById } from "@/lib/supabase/monsters";
 import { Container } from "@mui/material";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-const getMonsterById = cache(async (id) => {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("monsters")
-    .select("*, profiles(username)")
-    .eq("id", id)
-    .single();
+const fetchMonster = cache(async (id) => {
+  const { data, error } = await getMonsterById(id);
 
   if (error) {
-    if (error.code === "PGRST116") return null;
-    throw new Error(error.message);
+    throw new Error(error);
   }
 
   return data;
@@ -22,7 +16,7 @@ const getMonsterById = cache(async (id) => {
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const monster = await getMonsterById(id);
+  const monster = await fetchMonster(id);
 
   if (!monster) {
     return { title: "Criatura não encontrada | BitsMonster" };
@@ -37,7 +31,7 @@ export async function generateMetadata({ params }) {
 
 export default async function MonsterDetailsPage({ params }) {
   const { id } = await params;
-  const monster = await getMonsterById(id);
+  const monster = await fetchMonster(id);
 
   if (!monster) {
     notFound();

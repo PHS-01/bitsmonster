@@ -2,36 +2,11 @@
 
 import FolderCard from "@/components/ui/cards/FolderCard";
 import FormBuilder from "@/components/ui/inputs/FormBuilder";
-import { createClient } from "@/lib/supabase/client";
+import { signIn, signUp } from "@/lib/supabase/actionsAuth";
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-
-const ERROR_MESSAGES = [
-  ["invalid login credentials", "E-mail ou senha incorretos."],
-  [
-    "email not confirmed",
-    "Confirme seu e-mail antes de entrar (veja sua caixa de entrada).",
-  ],
-  ["user already registered", "Este e-mail já está cadastrado."],
-  [
-    "password should be at least",
-    "A senha precisa ter pelo menos 6 caracteres.",
-  ],
-  [
-    "database error saving new user",
-    "Não foi possível criar o perfil. Tente outro nome de treinador.",
-  ],
-  ["rate limit", "Muitas tentativas. Aguarde um pouco e tente de novo."],
-];
-
-function traduzirErro(message = "") {
-  const found = ERROR_MESSAGES.find(([en]) =>
-    message.toLowerCase().includes(en),
-  );
-  return found ? found[1] : message || "Algo deu errado. Tente novamente.";
-}
 
 const AUTH_TABS = [
   {
@@ -52,7 +27,6 @@ const AUTH_TABS = [
 
 export default function AuthForm({ next = "/" }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
 
   const [tab, setTab] = useState("login");
   const [loading, setLoading] = useState(false);
@@ -108,54 +82,27 @@ export default function AuthForm({ next = "/" }) {
     setLoading(true);
 
     try {
-      const cleanEmail = email.trim();
+      const result = isSignUp
+        ? await signUp(email, password, username)
+        : await signIn(email, password);
 
-      if (isSignUp) {
-        const name = username.trim();
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
 
-        const { data: existing } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("username", name)
-          .maybeSingle();
-
-        if (existing) {
-          setError("Esse nome de treinador já está em uso.");
-          return;
-        }
-
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: { data: { username: name } },
-        });
-
-        if (error) throw error;
-
-        if (data.user && data.user.identities?.length === 0) {
-          setError("Este e-mail já está cadastrado.");
-          return;
-        }
-
-        if (!data.session) {
-          setSuccess(
-            "Conta criada! Enviamos um link de confirmação para o seu e-mail.",
-          );
-          setTab("login");
-          return;
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
-        if (error) throw error;
+      if (result?.needsEmailConfirmation) {
+        setSuccess(
+          "Conta criada! Enviamos um link de confirmação para o seu e-mail.",
+        );
+        setTab("login");
+        return;
       }
 
       router.push(next);
       router.refresh();
-    } catch (err) {
-      setError(traduzirErro(err.message));
+    } catch {
+      setError("Algo deu errado. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -174,13 +121,7 @@ export default function AuthForm({ next = "/" }) {
         fields={fields}
         onSubmit={handleSubmit}
         submitLabel={isSignUp ? "Criar conta" : "Entrar"}
-        submitIcon={
-          isSignUp ? (
-            <PersonAddIcon />
-          ) : (
-            <LoginIcon />
-          )
-        }
+        submitIcon={isSignUp ? <PersonAddIcon /> : <LoginIcon />}
         loading={loading}
         error={error}
         success={success}

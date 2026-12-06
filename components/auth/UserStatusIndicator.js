@@ -1,7 +1,7 @@
 "use client";
 
 import StatusIndicator from "@/components/ui/feedback/StatusIndicator";
-import { createClient } from "@/lib/supabase/client";
+import { checkAuthStatus } from "@/lib/supabase/actionsStatus";
 import { Box } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 
@@ -35,9 +35,8 @@ export default function UserStatusIndicator() {
     }
 
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.getUser();
-      setStatus(!error && data?.user ? "online" : "offline");
+      const { loggedIn } = await checkAuthStatus();
+      setStatus(loggedIn ? "online" : "offline");
     } catch {
       setStatus("offline");
     }
@@ -58,7 +57,6 @@ export default function UserStatusIndicator() {
         color={current.color}
         label={current.label}
         pulse={current.pulse}
-        onClick={checkStatus}
       />
     </Box>
   );

@@ -2,9 +2,9 @@
 
 import UserStatusIndicator from "@/components/auth/UserStatusIndicator";
 import AnimatedIconButton from "@/components/ui/buttons/AnimatedIconButton";
-import DropdownMenu, { useMenu } from "@/components/ui/overlays/DropdownMenu";
 import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
-import { createClient } from "@/lib/supabase/client";
+import DropdownMenu, { useMenu } from "@/components/ui/overlays/DropdownMenu";
+import { signOut } from "@/lib/supabase/actionsAuth";
 import CatchingPokemonIcon from "@mui/icons-material/CatchingPokemon";
 import GroupsIcon from "@mui/icons-material/Groups";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -13,7 +13,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const USER_MENU_GROUPS = [
   {
@@ -55,45 +55,33 @@ const USER_MENU_GROUPS = [
   },
 ];
 
-export default function UserMenu({ user }) {
+export default function UserMenu({ user, onSignOut }) {
   const router = useRouter();
   const menu = useMenu();
-  const [supabase] = useState(() => createClient());
-  const [profile, setProfile] = useState(null);
-
-  const userId = user?.id;
-
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-
-    supabase
-      .from("profiles")
-      .select("id, username")
-      .eq("id", userId)
-      .single()
-      .then(({ data }) => {
-        if (active && data) setProfile(data);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [userId, supabase]);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   if (!user) return null;
 
   async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
     menu.onClose();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+
+    try {
+      await signOut();
+      onSignOut?.();
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   const displayName =
-    (profile?.id === userId && profile?.username) ||
+    user.username ||
     user.user_metadata?.username ||
-    user.email?.split("@")[0];
+    user.email?.split("@")[0] ||
+    "Treinador";
 
   const userHeader = (
     <Box
@@ -134,7 +122,12 @@ export default function UserMenu({ user }) {
         justifyContent: "flex-end",
       }}
     >
-      <ExpandableButton onClick={handleLogout} label="Sair" color="error">
+      <ExpandableButton
+        onClick={handleLogout}
+        disabled={loggingOut}
+        label="Sair"
+        color="error"
+      >
         <LogoutIcon />
       </ExpandableButton>
     </Box>
