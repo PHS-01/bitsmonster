@@ -1,8 +1,8 @@
-"use client";
-
-import Link from "next/link";
-import { Box, Typography, Paper, Button } from "@mui/material";
+import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
+import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import ExploreOffIcon from "@mui/icons-material/ExploreOff";
+import HomeIcon from "@mui/icons-material/Home";
+import { Box, Typography } from "@mui/material";
 
 export default function NotFound() {
   return (
@@ -14,19 +14,12 @@ export default function NotFound() {
         minHeight: "60vh",
       }}
     >
-      <Paper
-        elevation={0}
+      <SurfaceCard
+        centered
         sx={{
           p: { xs: 3, sm: 5 },
           maxWidth: 480,
           width: "100%",
-          textAlign: "center",
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
           gap: 2,
         }}
       >
@@ -40,16 +33,10 @@ export default function NotFound() {
           Página Não Encontrada
         </Typography>
 
-        <Button
-          component={Link}
-          href="/"
-          variant="contained"
-          color="primary"
-          size="large"
-        >
-          Voltar para o Início
-        </Button>
-      </Paper>
+        <ExpandableButton href="/" label="Voltar para o Início" sx={{ mt: 1 }}>
+          <HomeIcon />
+        </ExpandableButton>
+      </SurfaceCard>
     </Box>
   );
 }

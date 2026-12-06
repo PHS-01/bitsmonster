@@ -1,8 +1,8 @@
 "use client";
 
-import { forwardRef } from "react";
-import Link from "next/link";
 import { IconButton, Tooltip } from "@mui/material";
+import Link from "next/link";
+import { forwardRef } from "react";
 
 const AnimatedIconButton = forwardRef(function AnimatedIconButton(
   {
@@ -11,6 +11,7 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     href,
     rotate = true,
     bordered = true,
+    className = "",
     sx = {},
     ...props
   },
@@ -20,18 +21,20 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     <IconButton
       ref={ref}
       color="inherit"
+      className={`${bordered ? "bordered" : ""} ${className}`.trim()}
       {...(href ? { component: Link, href } : {})}
       sx={{
         ...(bordered && {
           border: "1px solid",
-          borderRadius: 1.5,
           borderColor: "divider",
+          borderRadius: 1.5,
         }),
         transition:
-          "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s",
+          "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s",
         "&:hover": {
-          transform: rotate ? "scale(1.12) rotate(12deg)" : "scale(1.12)",
+          transform: rotate ? "scale(1.1) rotate(12deg)" : "scale(1.1)",
           backgroundColor: "action.hover",
+          ...(bordered && { borderColor: "primary.main" }),
         },
         ...sx,
       }}
@@ -41,13 +44,15 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     </IconButton>
   );
 
-  if (!tooltip) return button;
-
-  return (
-    <Tooltip title={tooltip} arrow>
-      {button}
-    </Tooltip>
-  );
+  if (!tooltip) {
+    return button;
+  } else {
+    return (
+      <Tooltip title={tooltip} arrow>
+        {button}
+      </Tooltip>
+    );
+  }
 });
 
 export default AnimatedIconButton;

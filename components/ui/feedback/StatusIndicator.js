@@ -27,35 +27,36 @@ export default function StatusIndicator({
   label,
   pulse = false,
   size = 10,
+  onClick,
 }) {
-  const resolvedColor = COLOR_MAP[color] || color;
-
   const indicator = (
     <Box
       role="status"
       aria-label={label || `Status: ${color}`}
+      onClick={onClick}
       sx={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
         p: 1,
-        cursor: "default",
+        cursor: onClick ? "pointer" : "default",
       }}
     >
       <Box
+        className={`status-dot ${color === "disabled" ? "disabled" : ""}`.trim()}
         sx={{
           position: "relative",
           width: size,
           height: size,
           borderRadius: "50%",
-          backgroundColor: resolvedColor,
+          backgroundColor: COLOR_MAP[color] || color,
           transition: "background-color 0.3s ease",
           ...(pulse && {
             "&::after": {
               content: '""',
               position: "absolute",
               inset: 0,
-              borderRadius: "50%",
+              borderRadius: "inherit",
               backgroundColor: "inherit",
               animation: `${ripple} 1.8s infinite ease-out`,
             },
@@ -65,11 +66,13 @@ export default function StatusIndicator({
     </Box>
   );
 
-  if (!label) return indicator;
-
-  return (
-    <Tooltip title={label} arrow>
-      {indicator}
-    </Tooltip>
-  );
+  if (!label) {
+    return indicator;
+  } else {
+    return (
+      <Tooltip title={label} arrow>
+        {indicator}
+      </Tooltip>
+    );
+  }
 }
