@@ -1,5 +1,6 @@
 import MonsterDetails from "@/components/monsters/MonsterDetails";
 import { getMonsterById } from "@/lib/supabase/monsters";
+import { getCurrentUserId } from "@/lib/supabase/profiles";
 import { Container } from "@mui/material";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -37,9 +38,12 @@ export default async function MonsterDetailsPage({ params }) {
     notFound();
   }
 
+  const userId = await getCurrentUserId();
+  const isOwner = Boolean(userId && monster.user_id === userId);
+
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 5 } }}>
-      <MonsterDetails monster={monster} />
+      <MonsterDetails monster={monster} isOwner={isOwner} />
     </Container>
   );
 }

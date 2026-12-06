@@ -3,19 +3,29 @@
 import ElementChip from "@/components/ui/display/ElementChip";
 import MonsterSprite from "@/components/ui/display/MonsterSprite";
 import StatBar from "@/components/ui/display/StatBar";
+import ConfirmDialog from "@/components/ui/overlays/ConfirmDialog";
 import { getElementConfig } from "@/lib/elements";
+import { deleteMonster } from "@/lib/supabase/actionsMonsters";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import PersonIcon from "@mui/icons-material/Person";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import {
+  Alert,
   Box,
   Card,
   CardActionArea,
   CardContent,
+  IconButton,
+  Snackbar,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const STAT_MAX = 150;
 
@@ -26,7 +36,22 @@ const STAT_CONFIG = [
   { key: "speed", label: "Velocidade", color: "warning" },
 ];
 
-export default function MonsterCard({ monster, sx = {} }) {
+const actionButtonSx = {
+  width: 32,
+  height: 32,
+  border: "1px solid",
+  borderColor: "divider",
+  bgcolor: (theme) => alpha(theme.palette.background.paper, 0.85),
+  backdropFilter: "blur(4px)",
+  transition: "background-color 0.2s ease, color 0.2s ease",
+};
+
+export default function MonsterCard({
+  monster,
+  showOwnerActions = false,
+  sx = {},
+}) {
+  const router = useRouter();
   const element = getElementConfig(monster.type);
   const imageSrc = monster.image_url || monster.sprite_url || monster.image;
 
@@ -34,6 +59,27 @@ export default function MonsterCard({ monster, sx = {} }) {
   const creatorName = isSystem
     ? "Sistema"
     : monster.profiles?.username || "Treinador";
+
+  // Atalhos só aparecem quando pedido e nunca em monstros do sistema
+  const canManage = showOwnerActions && !isSystem;
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleDelete() {
+    setDeleting(true);
+    const result = await deleteMonster(monster.id);
+    setDeleting(false);
+    setConfirmOpen(false);
+
+    if (result?.error) {
+      setError(result.error);
+      return;
+    }
+
+    router.refresh();
+  }
 
   return (
     <Card
@@ -44,6 +90,7 @@ export default function MonsterCard({ monster, sx = {} }) {
           theme.palette.elements?.[element.key] || element.color;
 
         return {
+          position: "relative",
           height: "100%",
           display: "flex",
           flexDirection: "column",
@@ -143,6 +190,84 @@ export default function MonsterCard({ monster, sx = {} }) {
           </Stack>
         </CardContent>
       </CardActionArea>
+
+      {canManage && (
+        <>
+          {/* Fora do link: o clique aqui não navega para o card */}
+          <Box
+            onClick={(e) => e.stopPropagation()}
+            sx={{
+              position: "absolute",
+              top: 12,
+              left: 12,
+              zIndex: 2,
+              display: "flex",
+              gap: 0.75,
+            }}
+          >
+            <Tooltip title="Editar">
+              <IconButton
+                component={Link}
+                href={`/monsters/${monster.id}/edit`}
+                aria-label={`Editar ${monster.name}`}
+                size="small"
+                sx={{
+                  ...actionButtonSx,
+                  "&:hover": {
+                    bgcolor: "primary.main",
+                    color: "primary.contrastText",
+                  },
+                }}
+              >
+                <EditIcon sx={{ fontSize: 17 }} />
+              </IconButton>
+            </Tooltip>
+
+            <Tooltip title="Excluir">
+              <IconButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setConfirmOpen(true);
+                }}
+                aria-label={`Excluir ${monster.name}`}
+                size="small"
+                sx={{
+                  ...actionButtonSx,
+                  "&:hover": {
+                    bgcolor: "error.main",
+                    color: "error.contrastText",
+                  },
+                }}
+              >
+                <DeleteIcon sx={{ fontSize: 17 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+
+          <ConfirmDialog
+            open={confirmOpen}
+            title={`Excluir ${monster.name}?`}
+            description="Essa ação não pode ser desfeita."
+            confirmLabel="Excluir"
+            confirmColor="error"
+            loading={deleting}
+            onConfirm={handleDelete}
+            onClose={() => setConfirmOpen(false)}
+          />
+
+          <Snackbar
+            open={Boolean(error)}
+            autoHideDuration={6000}
+            onClose={() => setError("")}
+            anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          >
+            <Alert severity="error" onClose={() => setError("")}>
+              {error}
+            </Alert>
+          </Snackbar>
+        </>
+      )}
     </Card>
   );
 }

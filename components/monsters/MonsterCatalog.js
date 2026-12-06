@@ -24,6 +24,7 @@ export default function MonsterCatalog({
   emptyTitle,
   emptyDescription,
   emptyAction = null,
+  showOwnerActions = false,
 }) {
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState("all");
@@ -86,6 +87,7 @@ export default function MonsterCatalog({
           emptyTitle={emptyTitle}
           emptyDescription={emptyDescription}
           emptyAction={emptyAction}
+          showOwnerActions={showOwnerActions}
         />
       </Suspense>
     </Box>

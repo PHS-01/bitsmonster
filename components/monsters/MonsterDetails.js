@@ -1,5 +1,6 @@
 "use client";
 
+import OwnerActions from "@/components/monsters/OwnerActions";
 import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
 import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import ElementChip from "@/components/ui/display/ElementChip";
@@ -73,7 +74,7 @@ function MeasureTile({ icon, label, value }) {
   );
 }
 
-export default function MonsterDetails({ monster }) {
+export default function MonsterDetails({ monster, isOwner = false }) {
   const element = getElementConfig(monster.type);
   const imageSrc = monster.image_url || monster.sprite_url || monster.image;
 
@@ -95,10 +96,18 @@ export default function MonsterDetails({ monster }) {
         gap: 3,
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
         <ExpandableButton href="/monsters" label="Voltar">
           <ArrowBackIcon />
         </ExpandableButton>
+
+        {isOwner && <OwnerActions monsterId={monster.id} />}
       </Box>
 
       <Box

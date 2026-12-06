@@ -31,6 +31,7 @@ export default function MyMonstersPage() {
       >
         <MonsterCatalog
           monstersPromise={monstersPromise}
+          showOwnerActions
           emptyTitle="Você ainda não criou nenhum monstro"
           emptyDescription="Crie sua primeira criatura personalizada para usar nas batalhas da arena."
           emptyAction={createButton}
