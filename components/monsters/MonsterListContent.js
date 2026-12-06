@@ -27,6 +27,7 @@ export default function MonsterListContent({
   emptyTitle = "Nenhum monstro cadastrado",
   emptyDescription = "Ainda não há criaturas disponíveis no catálogo.",
   emptyAction = null,
+  showOwnerActions = false,
 }) {
   const { monsters, error } = use(monstersPromise);
   const hasActiveFilters = Boolean(search.trim()) || selectedType !== "all";
@@ -88,7 +89,10 @@ export default function MonsterListContent({
         <Grid container spacing={2.5}>
           {visibleMonsters.map((monster) => (
             <Grid key={monster.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <MonsterCard monster={monster} />
+              <MonsterCard
+                monster={monster}
+                showOwnerActions={showOwnerActions}
+              />
             </Grid>
           ))}
         </Grid>
