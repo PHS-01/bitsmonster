@@ -11,11 +11,11 @@ import { alpha } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
 
 export default function ImagePreviewInput({
-  value = "", // image_url já salva (edição)
-  file = null, // File recém-selecionado
-  onFileChange, // (file) => void
-  onRemove, // limpa arquivo e URL
-  onError, // (mensagem) => void
+  value = "",
+  file = null,
+  onFileChange,
+  onRemove,
+  onError,
   type,
   name = "monstro",
 }) {
@@ -25,13 +25,11 @@ export default function ImagePreviewInput({
   const [prevFile, setPrevFile] = useState(null);
   const [dragging, setDragging] = useState(false);
 
-  // Gera o preview local quando o arquivo muda (sem setState dentro de effect)
   if (file !== prevFile) {
     setPrevFile(file);
     setPreview(file ? URL.createObjectURL(file) : null);
   }
 
-  // Libera a URL temporária quando ela é trocada ou o componente sai da tela
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -52,7 +50,15 @@ export default function ImagePreviewInput({
   const src = preview || value || undefined;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 1,
+        width: { xs: "100%", md: 320 },
+        flexShrink: 0,
+      }}
+    >
       <SurfaceCard
         role="button"
         tabIndex={0}
@@ -74,10 +80,10 @@ export default function ImagePreviewInput({
           setDragging(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        // IMPORTANTE: o SurfaceCard espalha o sx, então ele precisa ser um objeto (não função)
+
         sx={{
           position: "relative",
-          width: { xs: "100%", md: 320 },
+          width: "100%",
           minHeight: { xs: 250, md: 320 },
           p: 0,
           display: "flex",
@@ -137,6 +143,7 @@ export default function ImagePreviewInput({
             opacity: src ? 0 : 1,
             transition: "opacity 0.2s ease",
             pointerEvents: "none",
+            whiteSpace: "nowrap",
           })}
         >
           <PhotoCameraIcon fontSize="small" />
@@ -150,7 +157,7 @@ export default function ImagePreviewInput({
             size="small"
             aria-label="Remover imagem"
             onClick={(e) => {
-              e.stopPropagation(); // não abre o seletor de arquivos
+              e.stopPropagation();
               onRemove?.();
             }}
             sx={(theme) => ({
@@ -173,14 +180,18 @@ export default function ImagePreviewInput({
           accept={ACCEPTED_IMAGE_TYPES.join(",")}
           onChange={(e) => {
             handleFile(e.target.files?.[0]);
-            e.target.value = ""; // permite escolher o mesmo arquivo de novo
+            e.target.value = "";
           }}
         />
       </SurfaceCard>
 
-      <Typography variant="caption" color="text.secondary">
-        Clique no sprite para enviar ou alterar a imagem (PNG, JPG, WEBP ou
-        GIF, até 2 MB)
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ textAlign: "center" }}
+      >
+        Clique no sprite para enviar ou alterar a imagem (PNG, JPG, WEBP ou GIF,
+        até 2 MB)
       </Typography>
     </Box>
   );
