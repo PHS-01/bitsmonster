@@ -3,33 +3,101 @@
 import MonsterSprite from "@/components/ui/display/MonsterSprite";
 import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import { getElementConfig } from "@/lib/elements";
-import { Box, TextField } from "@mui/material";
+import { ACCEPTED_IMAGE_TYPES, validateImage } from "@/lib/supabase/storage";
+import CloseIcon from "@mui/icons-material/Close";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+import { Box, IconButton, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-
-const VALID_URL = /^(https?:\/\/|\/)/i;
+import { useEffect, useRef, useState } from "react";
 
 export default function ImagePreviewInput({
   value = "",
-  onChange,
+  file = null,
+  onFileChange,
+  onRemove,
+  onError,
   type,
   name = "monstro",
-  label = "URL da imagem",
-  placeholder = "https://...",
-  hideInput = false,
 }) {
   const element = getElementConfig(type);
-  const trimmed = value.trim();
-  const invalid = trimmed !== "" && !VALID_URL.test(trimmed);
+  const inputRef = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const [prevFile, setPrevFile] = useState(null);
+  const [dragging, setDragging] = useState(false);
+
+  if (file !== prevFile) {
+    setPrevFile(file);
+    setPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  function handleFile(selected) {
+    if (!selected) return;
+    const message = validateImage(selected);
+    if (message) {
+      onError?.(message);
+      return;
+    }
+    onError?.("");
+    onFileChange?.(selected);
+  }
+
+  const src = preview || value || undefined;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 1,
+        width: { xs: "100%", md: 320 },
+        flexShrink: 0,
+      }}
+    >
       <SurfaceCard
+        role="button"
+        tabIndex={0}
+        aria-label="Enviar ou alterar a imagem do monstro"
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handleFile(e.dataTransfer.files?.[0]);
+        }}
+
         sx={{
-          width: { xs: "100%", md: 320 },
+          position: "relative",
+          width: "100%",
           minHeight: { xs: 250, md: 320 },
           p: 0,
           display: "flex",
           overflow: "hidden",
+          cursor: "pointer",
+          borderColor: dragging ? "primary.main" : undefined,
+          borderStyle: dragging ? "dashed" : undefined,
+          "&:hover .upload-overlay, &:focus-visible .upload-overlay": {
+            opacity: 1,
+          },
+          "&:focus-visible": {
+            outline: (theme) => `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: 2,
+          },
         }}
       >
         <Box
@@ -47,28 +115,84 @@ export default function ImagePreviewInput({
           }}
         >
           <MonsterSprite
-            src={invalid ? undefined : trimmed || undefined}
+            src={src}
             alt={name}
             type={type}
             size={210}
             fallbackSize={112}
           />
         </Box>
+
+        {/* Badge de upload: aparece no hover/foco (e sempre visível se não houver imagem) */}
+        <Box
+          className="upload-overlay"
+          sx={(theme) => ({
+            position: "absolute",
+            left: "50%",
+            bottom: 12,
+            transform: "translateX(-50%)",
+            display: "flex",
+            alignItems: "center",
+            gap: 0.75,
+            px: 1.5,
+            py: 0.5,
+            borderRadius: `${theme.shape.borderRadius}px`,
+            bgcolor: alpha(theme.palette.background.paper, 0.92),
+            border: `1px solid ${theme.palette.divider}`,
+            color: "text.primary",
+            opacity: src ? 0 : 1,
+            transition: "opacity 0.2s ease",
+            pointerEvents: "none",
+            whiteSpace: "nowrap",
+          })}
+        >
+          <PhotoCameraIcon fontSize="small" />
+          <Typography variant="caption">
+            {src ? "Alterar imagem" : "Enviar imagem"}
+          </Typography>
+        </Box>
+
+        {src && (
+          <IconButton
+            size="small"
+            aria-label="Remover imagem"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove?.();
+            }}
+            sx={(theme) => ({
+              position: "absolute",
+              top: 8,
+              right: 8,
+              bgcolor: alpha(theme.palette.background.paper, 0.92),
+              border: `1px solid ${theme.palette.divider}`,
+              "&:hover": { bgcolor: "background.paper" },
+            })}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        )}
+
+        <input
+          ref={inputRef}
+          type="file"
+          hidden
+          accept={ACCEPTED_IMAGE_TYPES.join(",")}
+          onChange={(e) => {
+            handleFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
       </SurfaceCard>
 
-      {!hideInput && (
-        <TextField
-          label={label}
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          error={invalid}
-          helperText={
-            invalid ? "A URL deve começar com http://, https:// ou /." : " "
-          }
-          fullWidth
-        />
-      )}
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ textAlign: "center" }}
+      >
+        Clique no sprite para enviar ou alterar a imagem (PNG, JPG, WEBP ou GIF,
+        até 2 MB)
+      </Typography>
     </Box>
   );
 }
