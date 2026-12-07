@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const TURN_INTERVAL_MS = 1050;
 const IMPACT_DELAY_MS = 280;
+const SETTLE_DELAY_MS = 750;
 
 function formatTurnSummary(turn, attackerName, defenderName, outcome, damage) {
   if (turn.message) return turn.message;
@@ -29,8 +30,8 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
   const pendingResultRef = useRef(null);
 
   const [battleStatus, setBattleStatus] = useState("idle"); // "idle" | "fighting" | "finished"
-  const [playerHp, setPlayerHp] = useState(0);
-  const [enemyHp, setEnemyHp] = useState(0);
+  const [activePlayerHp, setActivePlayerHp] = useState(0);
+  const [activeEnemyHp, setActiveEnemyHp] = useState(0);
   const [playerAnim, setPlayerAnim] = useState(null);
   const [enemyAnim, setEnemyAnim] = useState(null);
   const [playerFloat, setPlayerFloat] = useState(null);
@@ -56,18 +57,11 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
       setEnemyAnim(null);
       setPlayerFloat(null);
       setEnemyFloat(null);
-      setPlayerHp(nextPlayer ? getBattleMaxHp(nextPlayer) : 0);
-      setEnemyHp(nextEnemy ? getBattleMaxHp(nextEnemy) : 0);
+      setActivePlayerHp(nextPlayer ? getBattleMaxHp(nextPlayer) : 0);
+      setActiveEnemyHp(nextEnemy ? getBattleMaxHp(nextEnemy) : 0);
     },
     [clearTimers, enemyMonster, playerMonster],
   );
-
-  useEffect(() => {
-    if (battleStatus === "idle") {
-      setPlayerHp(playerMonster ? getBattleMaxHp(playerMonster) : 0);
-      setEnemyHp(enemyMonster ? getBattleMaxHp(enemyMonster) : 0);
-    }
-  }, [playerMonster, enemyMonster, battleStatus]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
@@ -79,8 +73,8 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
     const pMax = getBattleMaxHp(playerMonster);
     const eMax = getBattleMaxHp(enemyMonster);
 
-    setPlayerHp(pMax);
-    setEnemyHp(eMax);
+    setActivePlayerHp(pMax);
+    setActiveEnemyHp(eMax);
     setPlayerAnim(null);
     setEnemyAnim(null);
     setPlayerFloat(null);
@@ -99,9 +93,11 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
 
     turns.forEach((turn, idx) => {
       const attackerSide =
-        turn.attacker === "player" || turn.attackerId === playerMonster.id
-          ? "player"
-          : "enemy";
+        turn.attackerSide === "player" || turn.attackerSide === "enemy"
+          ? turn.attackerSide
+          : turn.attackerId === playerMonster.id
+            ? "player"
+            : "enemy";
       const defenderSide = attackerSide === "player" ? "enemy" : "player";
 
       const attackerName =
@@ -112,11 +108,11 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
       const damage = Math.max(0, Number(turn.damage) || 0);
       const outcome =
         turn.outcome ||
-        (turn.dodged
+        (turn.isDodged || turn.dodged
           ? "dodged"
-          : turn.blocked
+          : turn.isBlocked || turn.blocked
             ? "blocked"
-            : turn.crit
+            : turn.isCrit || turn.crit
               ? "crit"
               : "hit");
       const effectiveness = turn.effectiveness || "neutral";
@@ -135,7 +131,7 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
 
       const snapPlayerHp = runningPlayerHp;
       const snapEnemyHp = runningEnemyHp;
-      const turnNumber = turn.turn ?? idx + 1;
+      const turnNumber = turn.step ?? turn.turn ?? idx + 1;
       const stepKey = `${turnNumber}-${idx}`;
 
       const logEntry = {
@@ -191,28 +187,30 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
             setEnemyFloat(floatPayload);
           }
 
-          setPlayerHp(snapPlayerHp);
-          setEnemyHp(snapEnemyHp);
+          setActivePlayerHp(snapPlayerHp);
+          setActiveEnemyHp(snapEnemyHp);
           setBattleLog((prev) => [...prev, logEntry]);
         },
         idx * TURN_INTERVAL_MS + IMPACT_DELAY_MS,
       );
 
-      timersRef.current.push(attackTimer, impactTimer);
+      const settleTimer = setTimeout(
+        () => {
+          setPlayerAnim(null);
+          setEnemyAnim(null);
+        },
+        idx * TURN_INTERVAL_MS + SETTLE_DELAY_MS,
+      );
+
+      timersRef.current.push(attackTimer, impactTimer, settleTimer);
     });
 
     const resolvedWinner =
-      simulation?.winner === "player" || simulation?.winner === "enemy"
-        ? simulation.winner
-        : simulation?.winnerId === playerMonster.id
+      simulation?.winnerSide === "player" || simulation?.winnerSide === "enemy"
+        ? simulation.winnerSide
+        : runningPlayerHp / pMax >= runningEnemyHp / eMax
           ? "player"
-          : simulation?.winnerId === enemyMonster.id
-            ? "enemy"
-            : runningPlayerHp > runningEnemyHp
-              ? "player"
-              : runningEnemyHp > runningPlayerHp
-                ? "enemy"
-                : "draw";
+          : "enemy";
 
     pendingResultRef.current = {
       finalPlayerHp: runningPlayerHp,
@@ -243,8 +241,8 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
     if (!result) return;
 
     clearTimers();
-    setPlayerHp(result.finalPlayerHp);
-    setEnemyHp(result.finalEnemyHp);
+    setActivePlayerHp(result.finalPlayerHp);
+    setActiveEnemyHp(result.finalEnemyHp);
     setBattleLog(result.fullLog);
     setCurrentTurn(result.totalTurns);
     setPlayerAnim(null);
@@ -255,6 +253,20 @@ export function useBattlePlayback(playerMonster, enemyMonster) {
     setBattleStatus("finished");
     pendingResultRef.current = null;
   }, [clearTimers]);
+
+  const playerHp =
+    battleStatus === "idle"
+      ? playerMonster
+        ? getBattleMaxHp(playerMonster)
+        : 0
+      : activePlayerHp;
+
+  const enemyHp =
+    battleStatus === "idle"
+      ? enemyMonster
+        ? getBattleMaxHp(enemyMonster)
+        : 0
+      : activeEnemyHp;
 
   return {
     battleStatus,

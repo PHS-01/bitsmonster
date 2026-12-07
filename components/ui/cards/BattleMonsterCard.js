@@ -1,8 +1,8 @@
 "use client";
 
 import MonsterInfoMenu from "@/components/monsters/MonsterInfoMenu";
-import MonsterSprite from "@/components/ui/display/MonsterSprite";
 import IconBadge from "@/components/ui/display/IconBadge";
+import MonsterSprite from "@/components/ui/display/MonsterSprite";
 import StatLine from "@/components/ui/display/StatLine";
 import { getElementConfig } from "@/lib/elements";
 import PersonIcon from "@mui/icons-material/Person";
@@ -184,14 +184,13 @@ export default function BattleMonsterCard({
             };
           }}
         >
-          <Typography variant="h6" fontWeight={900} sx={{ lineHeight: 1.1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1.1 }}>
             {badge.text}
           </Typography>
           {badge.subtext && (
             <Typography
               variant="caption"
-              fontWeight={800}
-              sx={{ display: "block", fontSize: "0.65rem" }}
+              sx={{ display: "block", fontWeight: 800, fontSize: "0.65rem" }}
             >
               {badge.subtext}
             </Typography>
@@ -200,7 +199,6 @@ export default function BattleMonsterCard({
       )}
 
       <Card
-        key={animation?.key ?? "idle"}
         elevation={isWinner ? 4 : 1}
         sx={{
           position: "relative",
