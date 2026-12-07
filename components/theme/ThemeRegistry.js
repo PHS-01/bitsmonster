@@ -1,11 +1,18 @@
 "use client";
 
 import { buildAppTheme, THEMES } from "@/lib/theme";
-import { CssBaseline, ThemeProvider } from "@mui/material";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import CssBaseline from "@mui/material/CssBaseline";
+import { ThemeProvider } from "@mui/material/styles";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
-const STORAGE_KEY = "bitsmonster-theme";
+const THEME_STORAGE_KEY = "bitsmonster-theme";
 
 const ThemeContext = createContext({
   themeName: "dark",
@@ -16,40 +23,36 @@ export function useAppTheme() {
   return useContext(ThemeContext);
 }
 
-export default function ThemeRegistry({ children }) {
-  const [themeName, setThemeNameState] = useState("dark");
-  const [mounted, setMounted] = useState(false);
+function persistTheme(name) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, name);
+  } catch {
+    // Ignora falhas em ambientes com storage restrito
+  }
+  document.cookie = `${THEME_STORAGE_KEY}=${name}; path=/; max-age=31536000; SameSite=Lax`;
+}
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem(STORAGE_KEY);
+export default function ThemeRegistry({ initialTheme = "dark", children }) {
+  const [themeName, setThemeNameState] = useState(
+    THEMES[initialTheme] ? initialTheme : "dark",
+  );
 
-    if (savedTheme && THEMES[savedTheme]) {
-      setThemeNameState(savedTheme);
-    } else {
-      const prefersLight = window.matchMedia(
-        "(prefers-color-scheme: light)",
-      ).matches;
-      setThemeNameState(prefersLight ? "light" : "dark");
-    }
-
-    setMounted(true);
+  const setThemeName = useCallback((nextTheme) => {
+    if (!THEMES[nextTheme]) return;
+    setThemeNameState(nextTheme);
+    persistTheme(nextTheme);
   }, []);
 
-  const setThemeName = (newTheme) => {
-    if (!THEMES[newTheme]) return;
-    setThemeNameState(newTheme);
-    localStorage.setItem(STORAGE_KEY, newTheme);
-  };
+  const value = useMemo(
+    () => ({ themeName, setThemeName }),
+    [themeName, setThemeName],
+  );
 
   const theme = useMemo(() => buildAppTheme(themeName), [themeName]);
 
-  if (!mounted) {
-    return null;
-  }
-
   return (
     <AppRouterCacheProvider>
-      <ThemeContext.Provider value={{ themeName, setThemeName }}>
+      <ThemeContext.Provider value={value}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
           {children}
