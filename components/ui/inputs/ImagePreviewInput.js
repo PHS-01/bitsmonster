@@ -22,17 +22,19 @@ export default function ImagePreviewInput({
   const element = getElementConfig(type);
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(null);
+  const [prevFile, setPrevFile] = useState(null);
   const [dragging, setDragging] = useState(false);
 
+  if (file !== prevFile) {
+    setPrevFile(file);
+    setPreview(file ? URL.createObjectURL(file) : null);
+  }
+
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   function handleFile(selected) {
     if (!selected) return;
@@ -145,7 +147,7 @@ export default function ImagePreviewInput({
             size="small"
             aria-label="Remover imagem"
             onClick={(e) => {
-              e.stopPropagation(); // não abre o seletor de arquivos
+              e.stopPropagation();
               onRemove?.();
             }}
             sx={(theme) => ({
@@ -168,7 +170,7 @@ export default function ImagePreviewInput({
           accept={ACCEPTED_IMAGE_TYPES.join(",")}
           onChange={(e) => {
             handleFile(e.target.files?.[0]);
-            e.target.value = ""; // permite escolher o mesmo arquivo de novo
+            e.target.value = "";
           }}
         />
       </SurfaceCard>
