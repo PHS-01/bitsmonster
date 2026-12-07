@@ -12,6 +12,7 @@ import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import { MAX_TOTAL_POINTS, STAT_MAX, STAT_MIN } from "@/lib/constants/monsters";
 import { ELEMENT_LIST } from "@/lib/elements";
 import { createMonster, updateMonster } from "@/lib/supabase/actionsMonsters";
+import { removeMonsterImage, uploadMonsterImage } from "@/lib/supabase/storage";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SaveIcon from "@mui/icons-material/Save";
 import {
@@ -33,12 +34,6 @@ const STAT_CONFIG = [
   { key: "defense", label: "Defesa", color: "info" },
   { key: "speed", label: "Velocidade", color: "warning" },
 ];
-
-// Encurta textos longos (ex.: URL da imagem) só para exibição
-function shorten(text, max = 60) {
-  if (!text) return "";
-  return text.length > max ? `${text.slice(0, max)}…` : text;
-}
 
 function toInitial(monster) {
   return {
@@ -63,6 +58,7 @@ export default function MonsterForm({ mode = "create", monster }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
 
   const setText = (key) => (e) =>
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -75,20 +71,42 @@ export default function MonsterForm({ mode = "create", monster }) {
     setSaving(true);
     setError("");
 
-    const result = isEdit
-      ? await updateMonster(monster.id, values)
-      : await createMonster(values);
+    let uploadedUrl = null;
 
-    setSaving(false);
-    setConfirmOpen(false);
+    try {
+      let imageUrl = values.image_url;
+      if (imageFile) {
+        uploadedUrl = await uploadMonsterImage(imageFile);
+        imageUrl = uploadedUrl;
+      }
 
-    if (result?.error) {
-      setError(result.error);
+      const payload = { ...values, image_url: imageUrl };
+      const result = isEdit
+        ? await updateMonster(monster.id, payload)
+        : await createMonster(payload);
+
+      if (result?.error) {
+        // salvar falhou: apaga o arquivo recém-enviado para não deixar lixo no bucket
+        if (uploadedUrl) await removeMonsterImage(uploadedUrl);
+        setError(result.error);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // edição: remove a imagem antiga se foi trocada ou removida
+      if (isEdit && monster.image_url && monster.image_url !== imageUrl) {
+        await removeMonsterImage(monster.image_url);
+      }
+
+      router.push(`/monsters/${isEdit ? monster.id : result.data.id}`);
+    } catch (err) {
+      if (uploadedUrl) await removeMonsterImage(uploadedUrl);
+      setError(err.message || "Não foi possível enviar a imagem.");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+    } finally {
+      setSaving(false);
+      setConfirmOpen(false);
     }
-
-    router.push(`/monsters/${isEdit ? monster.id : result.data.id}`);
   }
 
   function handleSaveClick() {
@@ -142,8 +160,14 @@ export default function MonsterForm({ mode = "create", monster }) {
         }}
       >
         <ImagePreviewInput
-          hideInput
           value={values.image_url}
+          file={imageFile}
+          onFileChange={setImageFile}
+          onRemove={() => {
+            setImageFile(null);
+            setValues((v) => ({ ...v, image_url: "" }));
+          }}
+          onError={setError}
           type={values.type}
           name={values.name || "monstro"}
         />
@@ -159,23 +183,6 @@ export default function MonsterForm({ mode = "create", monster }) {
             gap: 2,
           }}
         >
-          <EditableField
-            label="Imagem"
-            editable={isEdit}
-            display={
-              <Typography variant="body2" noWrap title={values.image_url}>
-                {shorten(values.image_url) || "Sem imagem"}
-              </Typography>
-            }
-          >
-            <FormInput
-              label="URL da imagem"
-              placeholder="https://..."
-              value={values.image_url}
-              onChange={setText("image_url")}
-            />
-          </EditableField>
-
           <EditableField
             label="Elemento"
             editable={isEdit}
