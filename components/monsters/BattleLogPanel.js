@@ -16,9 +16,12 @@ export default function BattleLogPanel({ battleLog = [] }) {
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Typography
         variant="caption"
-        fontWeight={800}
-        color="text.secondary"
-        sx={{ textTransform: "uppercase", letterSpacing: 0.8 }}
+        sx={{
+          fontWeight: 800,
+          color: "text.secondary",
+          textTransform: "uppercase",
+          letterSpacing: 0.8,
+        }}
       >
         Registro da Batalha
       </Typography>

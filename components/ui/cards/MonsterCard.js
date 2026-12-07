@@ -49,7 +49,7 @@ const actionButtonSx = {
 export default function MonsterCard({
   monster,
   showOwnerActions = false,
-  sx = {},
+  sx = [],
 }) {
   const router = useRouter();
   const element = getElementConfig(monster.type);
@@ -69,41 +69,49 @@ export default function MonsterCard({
 
   async function handleDelete() {
     setDeleting(true);
-    const result = await deleteMonster(monster.id);
-    setDeleting(false);
-    setConfirmOpen(false);
+    try {
+      const result = await deleteMonster(monster.id);
+      setConfirmOpen(false);
 
-    if (result?.error) {
-      setError(result.error);
-      return;
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+
+      router.refresh();
+    } catch (err) {
+      setConfirmOpen(false);
+      setError(err?.message || "Não foi possível excluir o monstro.");
+    } finally {
+      setDeleting(false);
     }
-
-    router.refresh();
   }
 
   return (
     <Card
       elevation={0}
       className="monster-card"
-      sx={(theme) => {
-        const elementColor =
-          theme.palette.elements?.[element.key] || element.color;
+      sx={[
+        (theme) => {
+          const elementColor =
+            theme.palette.elements?.[element.key] || element.color;
 
-        return {
-          position: "relative",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          bgcolor: "background.paper",
-          "--card-hover-border": elementColor,
-          "--card-hover-shadow": `0 8px 24px ${alpha(elementColor, 0.22)}`,
-          "&:hover": {
-            borderColor: "var(--card-hover-border)",
-            boxShadow: "var(--card-hover-shadow)",
-          },
-          ...sx,
-        };
-      }}
+          return {
+            position: "relative",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            bgcolor: "background.paper",
+            "--card-hover-border": elementColor,
+            "--card-hover-shadow": `0 8px 24px ${alpha(elementColor, 0.22)}`,
+            "&:hover": {
+              borderColor: "var(--card-hover-border)",
+              boxShadow: "var(--card-hover-shadow)",
+            },
+          };
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       <CardActionArea
         component={Link}
@@ -153,7 +161,7 @@ export default function MonsterCard({
 
         <CardContent sx={{ flex: 1, width: "100%", p: 2.25 }}>
           <Box sx={{ mb: 2 }}>
-            <Typography variant="h6" fontWeight={700} noWrap>
+            <Typography variant="h6" noWrap sx={{ fontWeight: 700 }}>
               {monster.name}
             </Typography>
 

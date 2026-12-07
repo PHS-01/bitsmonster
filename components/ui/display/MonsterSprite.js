@@ -13,7 +13,7 @@ export default function MonsterSprite({
   fallbackSize = 76,
   zoomOnHover = false,
   className = "",
-  sx = {},
+  sx = [],
 }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const showImage = Boolean(src) && failedSrc !== src;
@@ -26,18 +26,20 @@ export default function MonsterSprite({
         alt={alt}
         onError={() => setFailedSrc(src)}
         className={`monster-sprite__img ${className}`.trim()}
-        sx={{
-          maxHeight: size,
-          maxWidth: "100%",
-          objectFit: "contain",
-          ...(zoomOnHover && {
-            transition: "transform 0.25s ease",
-            ".MuiCardActionArea-root:hover &, &:hover": {
-              transform: "scale(1.06)",
-            },
-          }),
-          ...sx,
-        }}
+        sx={[
+          {
+            maxHeight: size,
+            maxWidth: "100%",
+            objectFit: "contain",
+            ...(zoomOnHover && {
+              transition: "transform 0.25s ease",
+              ".MuiCardActionArea-root:hover &, &:hover": {
+                transform: "scale(1.06)",
+              },
+            }),
+          },
+          ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+        ]}
       />
     );
   }

@@ -14,7 +14,7 @@ export default function FolderCard({
   icon,
   animate = true,
   children,
-  sx = {},
+  sx = [],
 }) {
   const [history, setHistory] = useState({ current: value, prev: value });
 
@@ -43,13 +43,15 @@ export default function FolderCard({
   return (
     <Box
       className="folder-card"
-      sx={{
-        position: "relative",
-        zIndex: 1,
-        maxWidth: 480,
-        mx: "auto",
-        ...sx,
-      }}
+      sx={[
+        {
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 480,
+          mx: "auto",
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {hasTabs && (
         <Tabs
@@ -193,7 +195,7 @@ export default function FolderCard({
               )}
 
               {resolvedSubtitle && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   {resolvedSubtitle}
                 </Typography>
               )}

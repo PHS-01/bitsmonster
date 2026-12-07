@@ -86,14 +86,12 @@ export default function MonsterForm({ mode = "create", monster }) {
         : await createMonster(payload);
 
       if (result?.error) {
-        // salvar falhou: apaga o arquivo recém-enviado para não deixar lixo no bucket
         if (uploadedUrl) await removeMonsterImage(uploadedUrl);
         setError(result.error);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
-      // edição: remove a imagem antiga se foi trocada ou removida
       if (isEdit && monster.image_url && monster.image_url !== imageUrl) {
         await removeMonsterImage(monster.image_url);
       }
@@ -208,8 +206,7 @@ export default function MonsterForm({ mode = "create", monster }) {
             display={
               <Typography
                 variant="h4"
-                fontWeight={800}
-                sx={{ wordBreak: "break-word" }}
+                sx={{ fontWeight: 800, wordBreak: "break-word" }}
               >
                 {values.name || "—"}
               </Typography>
@@ -235,7 +232,7 @@ export default function MonsterForm({ mode = "create", monster }) {
               label="Altura (m)"
               editable={isEdit}
               display={
-                <Typography fontWeight={800}>
+                <Typography sx={{ fontWeight: 800 }}>
                   {values.height ? `${values.height} m` : "—"}
                 </Typography>
               }
@@ -253,7 +250,7 @@ export default function MonsterForm({ mode = "create", monster }) {
               label="Peso (kg)"
               editable={isEdit}
               display={
-                <Typography fontWeight={800}>
+                <Typography sx={{ fontWeight: 800 }}>
                   {values.weight ? `${values.weight} kg` : "—"}
                 </Typography>
               }
@@ -275,7 +272,9 @@ export default function MonsterForm({ mode = "create", monster }) {
             editable={isEdit}
             display={
               <Typography
-                color={values.description ? "text.primary" : "text.secondary"}
+                sx={{
+                  color: values.description ? "text.primary" : "text.secondary",
+                }}
               >
                 {values.description || "Nenhuma descrição informada."}
               </Typography>
@@ -305,13 +304,15 @@ export default function MonsterForm({ mode = "create", monster }) {
             mb: 2.5,
           }}
         >
-          <Typography variant="h5" fontWeight={800}>
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Atributos
           </Typography>
           <Typography
             variant="body2"
-            fontWeight={700}
-            color={remaining < 0 ? "error.main" : "text.secondary"}
+            sx={{
+              fontWeight: 700,
+              color: remaining < 0 ? "error.main" : "text.secondary",
+            }}
           >
             Pontos restantes: {remaining} / {MAX_TOTAL_POINTS}
           </Typography>

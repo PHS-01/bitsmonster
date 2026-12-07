@@ -35,6 +35,8 @@ export default function DropdownMenu({
   groups = [],
   minWidth = 220,
   maxWidth = 310,
+  slotProps = {},
+  ...props
 }) {
   const open = Boolean(anchorEl);
 
@@ -47,10 +49,20 @@ export default function DropdownMenu({
       anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       transformOrigin={{ vertical: "top", horizontal: "right" }}
       slotProps={{
+        ...slotProps,
         paper: {
-          sx: { minWidth, maxWidth, mt: 1 },
+          ...slotProps.paper,
+          sx: [
+            { minWidth, maxWidth, mt: 1 },
+            ...(Array.isArray(slotProps.paper?.sx)
+              ? slotProps.paper.sx
+              : slotProps.paper?.sx
+                ? [slotProps.paper.sx]
+                : []),
+          ],
         },
       }}
+      {...props}
     >
       {header}
       {header && (groups.length > 0 || !footer) && <Divider />}
@@ -107,8 +119,7 @@ export default function DropdownMenu({
               {item.badge && (
                 <Typography
                   variant="caption"
-                  color="text.disabled"
-                  sx={{ ml: 1.5 }}
+                  sx={{ ml: 1.5, color: "text.disabled" }}
                 >
                   {item.badge}
                 </Typography>

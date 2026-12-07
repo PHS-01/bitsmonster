@@ -6,16 +6,18 @@ export default function HeroCard({
   title,
   subtitle,
   children,
-  sx = {},
+  sx = [],
 }) {
   return (
     <SurfaceCard
       centered
-      sx={{
-        p: { xs: 3, sm: 5, md: 6 },
-        gap: 2.5,
-        ...sx,
-      }}
+      sx={[
+        {
+          p: { xs: 3, sm: 5, md: 6 },
+          gap: 2.5,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {badge && (
         <Chip
@@ -33,9 +35,9 @@ export default function HeroCard({
       {title && (
         <Typography
           variant="h2"
-          fontWeight="bold"
-          color="primary.main"
           sx={{
+            fontWeight: "bold",
+            color: "primary.main",
             fontSize: { xs: "2.25rem", sm: "3rem", md: "3.5rem" },
             lineHeight: 1.2,
           }}
@@ -47,8 +49,12 @@ export default function HeroCard({
       {subtitle && (
         <Typography
           variant="body1"
-          color="text.secondary"
-          sx={{ maxWidth: 640, fontSize: "1.05rem", lineHeight: 1.7 }}
+          sx={{
+            color: "text.secondary",
+            maxWidth: 640,
+            fontSize: "1.05rem",
+            lineHeight: 1.7,
+          }}
         >
           {subtitle}
         </Typography>

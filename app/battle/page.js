@@ -8,7 +8,7 @@ import { getCurrentUserId } from "@/lib/supabase/profiles";
 import { Container } from "@mui/material";
 
 export const metadata = {
-  title: "Arena de Batalha | BitsMonster",
+  title: "Arena de Batalha",
   description: "Coloque seus monstros à prova na arena do BitsMonster.",
 };
 
@@ -27,8 +27,8 @@ export default async function BattlePage() {
         subtitle="Escolha sua criatura e enfrente um oponente aleatório."
       >
         <BattleArena
-          allMonsters={allMonsters}
-          myMonsters={myMonsters}
+          allMonsters={allMonsters ?? []}
+          myMonsters={myMonsters ?? []}
           userId={userId}
         />
       </PageSection>

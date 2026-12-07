@@ -26,14 +26,14 @@ export default function PageSection({
             {title && (
               <Typography
                 variant="h4"
-                fontWeight="bold"
                 gutterBottom={Boolean(subtitle)}
+                sx={{ fontWeight: "bold" }}
               >
                 {title}
               </Typography>
             )}
             {subtitle && (
-              <Typography variant="body1" color="text.secondary">
+              <Typography variant="body1" sx={{ color: "text.secondary" }}>
                 {subtitle}
               </Typography>
             )}

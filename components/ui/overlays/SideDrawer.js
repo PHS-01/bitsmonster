@@ -90,7 +90,9 @@ export default function SideDrawer({
                   primary={item.label}
                   slotProps={{
                     primary: {
-                      fontWeight: item.active ? 700 : 500,
+                      sx: {
+                        fontWeight: item.active ? 700 : 500,
+                      },
                     },
                   }}
                 />

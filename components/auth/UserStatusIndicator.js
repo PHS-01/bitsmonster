@@ -26,31 +26,42 @@ const USER_STATUS_CONFIG = {
 export default function UserStatusIndicator() {
   const [status, setStatus] = useState("checking");
 
-  const checkStatus = useCallback(async () => {
-    setStatus("checking");
-
+  const performCheck = useCallback(async (isMounted = () => true) => {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setStatus("offline");
+      if (isMounted()) setStatus("offline");
       return;
     }
 
     try {
       const { loggedIn } = await checkAuthStatus();
-      setStatus(loggedIn ? "online" : "offline");
+      if (isMounted()) setStatus(loggedIn ? "online" : "offline");
     } catch {
-      setStatus("offline");
+      if (isMounted()) setStatus("offline");
     }
   }, []);
 
   useEffect(() => {
-    checkStatus();
-  }, [checkStatus]);
+    let active = true;
+    const timer = setTimeout(() => {
+      performCheck(() => active);
+    }, 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [performCheck]);
+
+  function handleRecheck() {
+    setStatus("checking");
+    performCheck();
+  }
 
   const current = USER_STATUS_CONFIG[status];
 
   return (
     <Box
-      onClick={checkStatus}
+      onClick={handleRecheck}
       sx={{ display: "inline-flex", cursor: "pointer", flexShrink: 0 }}
     >
       <StatusIndicator

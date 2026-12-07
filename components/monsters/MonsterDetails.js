@@ -2,10 +2,10 @@
 
 import OwnerActions from "@/components/monsters/OwnerActions";
 import ExpandableButton from "@/components/ui/buttons/ExpandableButton";
-import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import ElementChip from "@/components/ui/display/ElementChip";
 import MonsterSprite from "@/components/ui/display/MonsterSprite";
 import StatBar from "@/components/ui/display/StatBar";
+import SurfaceCard from "@/components/ui/surfaces/SurfaceCard";
 import { getElementConfig } from "@/lib/elements";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PersonIcon from "@mui/icons-material/Person";
@@ -60,13 +60,16 @@ function MeasureTile({ icon, label, value }) {
       <Box>
         <Typography
           variant="caption"
-          color="text.secondary"
-          fontWeight={700}
-          sx={{ display: "block", textTransform: "uppercase" }}
+          sx={{
+            display: "block",
+            color: "text.secondary",
+            fontWeight: 700,
+            textTransform: "uppercase",
+          }}
         >
           {label}
         </Typography>
-        <Typography variant="body2" fontWeight={800}>
+        <Typography variant="body2" sx={{ fontWeight: 800 }}>
           {value}
         </Typography>
       </Box>
@@ -188,7 +191,7 @@ export default function MonsterDetails({ monster, isOwner = false }) {
               ) : (
                 <PersonIcon sx={{ fontSize: 18 }} />
               )}
-              <Typography variant="body2" fontWeight={600}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {creatorName}
               </Typography>
             </Box>
@@ -196,8 +199,8 @@ export default function MonsterDetails({ monster, isOwner = false }) {
 
           <Typography
             variant="h3"
-            fontWeight={800}
             sx={{
+              fontWeight: 800,
               fontSize: { xs: "1.75rem", sm: "2.25rem" },
               lineHeight: 1.25,
               wordBreak: "break-word",
@@ -230,16 +233,22 @@ export default function MonsterDetails({ monster, isOwner = false }) {
           <Box>
             <Typography
               variant="caption"
-              color="text.secondary"
-              fontWeight={700}
-              sx={{ display: "block", mb: 0.5, textTransform: "uppercase" }}
+              sx={{
+                display: "block",
+                mb: 0.5,
+                color: "text.secondary",
+                fontWeight: 700,
+                textTransform: "uppercase",
+              }}
             >
               Descrição
             </Typography>
             <Typography
               variant="body1"
-              color={monster.description ? "text.primary" : "text.secondary"}
-              sx={{ lineHeight: 1.65 }}
+              sx={{
+                color: monster.description ? "text.primary" : "text.secondary",
+                lineHeight: 1.65,
+              }}
             >
               {monster.description ||
                 "Nenhuma descrição informada para esta criatura."}
@@ -249,7 +258,7 @@ export default function MonsterDetails({ monster, isOwner = false }) {
       </Box>
 
       <SurfaceCard sx={{ p: { xs: 3, sm: 4 } }}>
-        <Typography variant="h5" fontWeight={800} sx={{ mb: 2.5 }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, mb: 2.5 }}>
           Atributos
         </Typography>
 

@@ -6,16 +6,18 @@ export default function ProgressDots({
   items = [],
   activeIndex = 0,
   getColor,
-  sx = {},
+  sx = [],
 }) {
   return (
     <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 0.75,
-        ...sx,
-      }}
+      sx={[
+        {
+          display: "flex",
+          alignItems: "center",
+          gap: 0.75,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {items.map((item, idx) => {
         const isActive = idx === activeIndex;

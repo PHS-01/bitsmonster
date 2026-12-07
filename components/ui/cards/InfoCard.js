@@ -25,7 +25,7 @@ export default function InfoCard({
 
       <Box sx={{ flex: 1 }}>
         {title && (
-          <Typography variant="h5" fontWeight="bold" gutterBottom>
+          <Typography variant="h5" gutterBottom sx={{ fontWeight: "bold" }}>
             {title}
           </Typography>
         )}
@@ -33,8 +33,7 @@ export default function InfoCard({
         {description && (
           <Typography
             variant="body2"
-            color="text.secondary"
-            sx={{ lineHeight: 1.7 }}
+            sx={{ color: "text.secondary", lineHeight: 1.7 }}
           >
             {description}
           </Typography>

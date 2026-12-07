@@ -20,11 +20,11 @@ export async function generateMetadata({ params }) {
   const monster = await fetchMonster(id);
 
   if (!monster) {
-    return { title: "Criatura não encontrada | BitsMonster" };
+    return { title: "Criatura não encontrada" };
   }
 
   return {
-    title: `${monster.name} | BitsMonster`,
+    title: monster.name,
     description:
       monster.description || `Detalhes e atributos de ${monster.name}.`,
   };

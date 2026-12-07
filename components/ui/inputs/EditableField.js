@@ -30,9 +30,12 @@ export default function EditableField({
           {label && (
             <Typography
               variant="caption"
-              color="text.secondary"
-              fontWeight={700}
-              sx={{ display: "block", textTransform: "uppercase" }}
+              sx={{
+                display: "block",
+                color: "text.secondary",
+                fontWeight: 700,
+                textTransform: "uppercase",
+              }}
             >
               {label}
             </Typography>

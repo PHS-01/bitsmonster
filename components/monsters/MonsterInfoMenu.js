@@ -33,9 +33,8 @@ export default function MonsterInfoMenu({ monster, buttonSx }) {
       >
         <Typography
           variant="subtitle1"
-          fontWeight={800}
           noWrap
-          sx={{ flex: 1, minWidth: 0 }}
+          sx={{ flex: 1, minWidth: 0, fontWeight: 800 }}
         >
           {monster.name}
         </Typography>
@@ -46,9 +45,9 @@ export default function MonsterInfoMenu({ monster, buttonSx }) {
       {monster.description && (
         <Typography
           variant="caption"
-          color="text.secondary"
           sx={{
             mt: 0.75,
+            color: "text.secondary",
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
@@ -86,19 +85,19 @@ export default function MonsterInfoMenu({ monster, buttonSx }) {
         }}
       >
         <Stack direction="row" spacing={0.75} sx={{ alignItems: "baseline" }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
             Peso:
           </Typography>
-          <Typography variant="caption" fontWeight={700}>
+          <Typography variant="caption" sx={{ fontWeight: 700 }}>
             {monster.weight ?? "-"} kg
           </Typography>
         </Stack>
 
         <Stack direction="row" spacing={0.75} sx={{ alignItems: "baseline" }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
             Altura:
           </Typography>
-          <Typography variant="caption" fontWeight={700}>
+          <Typography variant="caption" sx={{ fontWeight: 700 }}>
             {monster.height ?? "-"} m
           </Typography>
         </Stack>
@@ -129,21 +128,26 @@ export default function MonsterInfoMenu({ monster, buttonSx }) {
       <AnimatedIconButton
         className="bordered"
         tooltip="Atributos do monstro"
-        onClick={menu.onOpen}
+        onClick={(e) => {
+          e.stopPropagation();
+          menu.onOpen(e);
+        }}
         aria-label={`Informações de ${monster.name}`}
         aria-controls={menu.open ? menu.id : undefined}
         aria-haspopup="true"
         aria-expanded={menu.open ? "true" : undefined}
-        sx={(theme) => ({
-          bgcolor: "background.paper",
-          ...(!theme.custom?.pixelated && {
-            border: "1px solid",
-            borderColor: "divider",
-            boxShadow: 1,
+        sx={[
+          (theme) => ({
+            bgcolor: "background.paper",
+            ...(!theme.custom?.pixelated && {
+              border: "1px solid",
+              borderColor: "divider",
+              boxShadow: 1,
+            }),
+            "&:hover": { bgcolor: "action.hover" },
           }),
-          "&:hover": { bgcolor: "action.hover" },
-          ...buttonSx,
-        })}
+          ...(Array.isArray(buttonSx) ? buttonSx : buttonSx ? [buttonSx] : []),
+        ]}
       >
         <InfoOutlinedIcon fontSize="small" />
       </AnimatedIconButton>
@@ -152,6 +156,7 @@ export default function MonsterInfoMenu({ monster, buttonSx }) {
         id={menu.id}
         anchorEl={menu.anchorEl}
         onClose={menu.onClose}
+        onClick={(e) => e.stopPropagation()}
         header={header}
         footer={footer}
         minWidth={280}

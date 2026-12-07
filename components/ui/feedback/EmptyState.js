@@ -6,7 +6,7 @@ export default function EmptyState({
   title,
   description,
   action,
-  sx = {},
+  sx = [],
 }) {
   return (
     <SurfaceCard
@@ -14,25 +14,30 @@ export default function EmptyState({
       variant="elevation"
       elevation={0}
       className="empty-state"
-      sx={{
-        p: { xs: 4, sm: 6 },
-        border: "1px dashed",
-        borderColor: "divider",
-        borderRadius: 3,
-        ...sx,
-      }}
+      sx={[
+        {
+          p: { xs: 4, sm: 6 },
+          border: "1px dashed",
+          borderColor: "divider",
+          borderRadius: 3,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {icon && <Box sx={{ mb: 1.5, color: "text.secondary" }}>{icon}</Box>}
 
-      <Typography variant="h6" fontWeight={700} gutterBottom>
+      <Typography variant="h6" gutterBottom sx={{ fontWeight: 700 }}>
         {title}
       </Typography>
 
       {description && (
         <Typography
           variant="body2"
-          color="text.secondary"
-          sx={{ maxWidth: 440, mb: action ? 2.5 : 0 }}
+          sx={{
+            color: "text.secondary",
+            maxWidth: 440,
+            mb: action ? 2.5 : 0,
+          }}
         >
           {description}
         </Typography>

@@ -30,7 +30,7 @@ export default function Footer() {
         >
           <Box>
             <BrandLogo sx={{ mb: 0.5 }} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               Crie monstros personalizados e batalhe na arena.
             </Typography>
           </Box>
@@ -52,8 +52,11 @@ export default function Footer() {
 
         <Typography
           variant="caption"
-          color="text.secondary"
-          sx={{ display: "block", textAlign: { xs: "left", sm: "center" } }}
+          sx={{
+            display: "block",
+            color: "text.secondary",
+            textAlign: { xs: "left", sm: "center" },
+          }}
         >
           © {new Date().getFullYear()} BitsMonster — Projeto Acadêmico
           Full-Stack.

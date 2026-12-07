@@ -36,7 +36,7 @@ export default function ElementOrb({
   pulse = true,
   children,
   className = "",
-  sx = {},
+  sx = [],
 }) {
   const resolvedElement = element || (type ? getElementConfig(type) : null);
   if (!resolvedElement) return null;
@@ -44,32 +44,34 @@ export default function ElementOrb({
   return (
     <Box
       className={`element-orb ${className}`.trim()}
-      sx={(theme) => {
-        const activeColor =
-          theme.palette.elements?.[resolvedElement.key] ||
-          resolvedElement.color;
+      sx={[
+        (theme) => {
+          const activeColor =
+            theme.palette.elements?.[resolvedElement.key] ||
+            resolvedElement.color;
 
-        return {
-          width: size,
-          height: size,
-          borderRadius: "50%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          bgcolor: alpha(activeColor, 0.12),
-          border: "2px solid",
-          borderColor: alpha(activeColor, 0.55),
-          "--orb-shadow-rest": `0 0 20px ${alpha(activeColor, 0.25)}, inset 0 0 12px ${alpha(activeColor, 0.12)}`,
-          "--orb-shadow-peak": `0 0 36px ${alpha(activeColor, 0.45)}, inset 0 0 20px ${alpha(activeColor, 0.2)}`,
-          boxShadow: "var(--orb-shadow-rest)",
-          transition: "background-color 0.45s ease, border-color 0.45s ease",
-          animation: pulse
-            ? `${elementPulse} 1.6s ease-in-out infinite`
-            : "none",
-          ...sx,
-        };
-      }}
+          return {
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+            bgcolor: alpha(activeColor, 0.12),
+            border: "2px solid",
+            borderColor: alpha(activeColor, 0.55),
+            "--orb-shadow-rest": `0 0 20px ${alpha(activeColor, 0.25)}, inset 0 0 12px ${alpha(activeColor, 0.12)}`,
+            "--orb-shadow-peak": `0 0 36px ${alpha(activeColor, 0.45)}, inset 0 0 20px ${alpha(activeColor, 0.2)}`,
+            boxShadow: "var(--orb-shadow-rest)",
+            transition: "background-color 0.45s ease, border-color 0.45s ease",
+            animation: pulse
+              ? `${elementPulse} 1.6s ease-in-out infinite`
+              : "none",
+          };
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       <Box
         key={resolvedElement.key}

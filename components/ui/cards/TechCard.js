@@ -20,15 +20,18 @@ export default function TechCard({ name, role, description, icon }) {
       <IconBadge>{icon}</IconBadge>
 
       <Box>
-        <Typography variant="h6" fontWeight="bold">
+        <Typography variant="h6" sx={{ fontWeight: "bold" }}>
           {name}
         </Typography>
-        <Typography variant="caption" color="primary.main" fontWeight={600}>
+        <Typography
+          variant="caption"
+          sx={{ color: "primary.main", fontWeight: 600 }}
+        >
           {role}
         </Typography>
       </Box>
 
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {description}
       </Typography>
     </SurfaceCard>

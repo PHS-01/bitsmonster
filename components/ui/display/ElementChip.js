@@ -12,7 +12,7 @@ export default function ElementChip({
   selected = false,
   clickable = false,
   className = "",
-  sx = {},
+  sx = [],
   ...props
 }) {
   const element = type ? getElementConfig(type) : null;
@@ -33,58 +33,60 @@ export default function ElementChip({
       icon={renderedIcon}
       clickable={isInteractive}
       className={`element-chip ${selected ? "element-chip--selected" : ""} ${className}`.trim()}
-      sx={(theme) => {
-        const elementColor = color
-          ? theme.palette.elements?.[type] || color
-          : element
-            ? theme.palette.elements?.[element.key] || element.color
-            : null;
+      sx={[
+        (theme) => {
+          const elementColor = color
+            ? theme.palette.elements?.[type] || color
+            : element
+              ? theme.palette.elements?.[element.key] || element.color
+              : null;
 
-        const activeBg = elementColor || theme.palette.primary.main;
-        const selectedText =
-          activeBg === theme.palette.primary.main
-            ? theme.palette.primary.contrastText
-            : theme.palette.getContrastText(activeBg);
+          const activeBg = elementColor || theme.palette.primary.main;
+          const selectedText =
+            activeBg === theme.palette.primary.main
+              ? theme.palette.primary.contrastText
+              : theme.palette.getContrastText(activeBg);
 
-        const borderColor = elementColor
-          ? selected
-            ? elementColor
-            : alpha(elementColor, 0.45)
-          : selected
+          const borderColor = elementColor
+            ? selected
+              ? elementColor
+              : alpha(elementColor, 0.45)
+            : selected
+              ? activeBg
+              : theme.palette.divider;
+
+          const hoverBg = selected
             ? activeBg
-            : theme.palette.divider;
+            : elementColor
+              ? alpha(elementColor, 0.14)
+              : theme.palette.action.hover;
 
-        const hoverBg = selected
-          ? activeBg
-          : elementColor
-            ? alpha(elementColor, 0.14)
-            : theme.palette.action.hover;
+          const hoverBorder = elementColor || theme.palette.primary.main;
 
-        const hoverBorder = elementColor || theme.palette.primary.main;
-
-        return {
-          "--el-color": activeBg,
-          "--el-hover-border": hoverBorder,
-          fontWeight: selected || !isInteractive ? 700 : 500,
-          fontSize: size === "small" ? "0.75rem" : "0.8125rem",
-          bgcolor: selected ? activeBg : "background.paper",
-          color: selected ? selectedText : "text.primary",
-          border: "1px solid",
-          borderColor,
-          transition: "all 0.18s ease",
-          "& .MuiChip-icon": {
-            fontSize: size === "small" ? 16 : 18,
-            color: `${selected ? selectedText : elementColor || "inherit"} !important`,
-          },
-          ...(isInteractive && {
-            "&:hover, &.MuiChip-clickable:hover": {
-              bgcolor: hoverBg,
-              borderColor: hoverBorder,
+          return {
+            "--el-color": activeBg,
+            "--el-hover-border": hoverBorder,
+            fontWeight: selected || !isInteractive ? 700 : 500,
+            fontSize: size === "small" ? "0.75rem" : "0.8125rem",
+            bgcolor: selected ? activeBg : "background.paper",
+            color: selected ? selectedText : "text.primary",
+            border: "1px solid",
+            borderColor,
+            transition: "all 0.18s ease",
+            "& .MuiChip-icon": {
+              fontSize: size === "small" ? 16 : 18,
+              color: `${selected ? selectedText : elementColor || "inherit"} !important`,
             },
-          }),
-          ...sx,
-        };
-      }}
+            ...(isInteractive && {
+              "&:hover, &.MuiChip-clickable:hover": {
+                bgcolor: hoverBg,
+                borderColor: hoverBorder,
+              },
+            }),
+          };
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
       {...props}
     />
   );

@@ -28,7 +28,7 @@ export default function SearchBar({
   tooltip = "Pesquisar",
   expandedWidth = { xs: "100%", sm: 320 },
   className = "",
-  sx = {},
+  sx = [],
 }) {
   const [open, setOpen] = useState(Boolean(value));
   const inputRef = useRef(null);
@@ -52,14 +52,16 @@ export default function SearchBar({
 
   return (
     <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        width: "100%",
-        maxWidth: isExpanded ? resolveMaxWidth(expandedWidth) : 40,
-        transition: `max-width 0.32s ${EASING}`,
-        ...sx,
-      }}
+      sx={[
+        {
+          display: "flex",
+          alignItems: "center",
+          width: "100%",
+          maxWidth: isExpanded ? resolveMaxWidth(expandedWidth) : 40,
+          transition: `max-width 0.32s ${EASING}`,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       <Box
         className={`search-bar ${className}`.trim()}

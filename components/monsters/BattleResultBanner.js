@@ -81,10 +81,10 @@ export default function BattleResultBanner({
           </IconBadge>
 
           <Box>
-            <Typography variant="subtitle1" fontWeight={900}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>
               {headline}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
               Encerrada em {totalTurns} {totalTurns === 1 ? "turno" : "turnos"}{" "}
               • HP restante: <strong>{playerHp}</strong> vs{" "}
               <strong>{enemyHp}</strong>

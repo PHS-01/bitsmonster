@@ -17,16 +17,24 @@ export default function OwnerActions({ monsterId }) {
 
   async function handleDelete() {
     setLoading(true);
-    const result = await deleteMonster(monsterId);
-    setLoading(false);
+    try {
+      const result = await deleteMonster(monsterId);
 
-    if (result?.error) {
-      setError(result.error);
+      if (result?.error) {
+        setError(result.error);
+        setOpen(false);
+        return;
+      }
+
       setOpen(false);
-      return;
+      router.push("/monsters/my");
+      router.refresh();
+    } catch (err) {
+      setError(err?.message || "Não foi possível excluir o monstro.");
+      setOpen(false);
+    } finally {
+      setLoading(false);
     }
-
-    router.push("/monsters/my");
   }
 
   return (

@@ -19,21 +19,23 @@ export default function ThemedPagination({
   page,
   onChange,
   showSummary = true,
-  sx = {},
+  sx = [],
   ...props
 }) {
   if (count <= 1) return null;
 
   return (
     <Box
-      sx={{
-        mt: 4,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 1.25,
-        ...sx,
-      }}
+      sx={[
+        {
+          mt: 4,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 1.25,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       <Pagination
         count={count}
@@ -87,7 +89,7 @@ export default function ThemedPagination({
       />
 
       {showSummary && (
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: "text.secondary" }}>
           Página {page} de {count}
         </Typography>
       )}

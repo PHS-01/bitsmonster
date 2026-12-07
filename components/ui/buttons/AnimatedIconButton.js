@@ -12,7 +12,7 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
     rotate = true,
     bordered = true,
     className = "",
-    sx = {},
+    sx = [],
     ...props
   },
   ref,
@@ -23,21 +23,23 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
       color="inherit"
       className={`${bordered ? "bordered" : ""} ${className}`.trim()}
       {...(href ? { component: Link, href } : {})}
-      sx={{
-        ...(bordered && {
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 1.5,
-        }),
-        transition:
-          "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s",
-        "&:hover": {
-          transform: rotate ? "scale(1.1) rotate(12deg)" : "scale(1.1)",
-          backgroundColor: "action.hover",
-          ...(bordered && { borderColor: "primary.main" }),
+      sx={[
+        {
+          ...(bordered && {
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 1.5,
+          }),
+          transition:
+            "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s",
+          "&:hover": {
+            transform: rotate ? "scale(1.1) rotate(12deg)" : "scale(1.1)",
+            backgroundColor: "action.hover",
+            ...(bordered && { borderColor: "primary.main" }),
+          },
         },
-        ...sx,
-      }}
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
       {...props}
     >
       {children}
@@ -46,13 +48,13 @@ const AnimatedIconButton = forwardRef(function AnimatedIconButton(
 
   if (!tooltip) {
     return button;
-  } else {
-    return (
-      <Tooltip title={tooltip} arrow>
-        {button}
-      </Tooltip>
-    );
   }
+
+  return (
+    <Tooltip title={tooltip} arrow>
+      {button}
+    </Tooltip>
+  );
 });
 
 export default AnimatedIconButton;

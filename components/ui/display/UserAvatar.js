@@ -13,7 +13,7 @@ export default function UserAvatar({
   initials,
   size = 40,
   className = "",
-  sx = {},
+  sx = [],
   ...props
 }) {
   const fallbackText = initials || getInitials(name);
@@ -23,16 +23,18 @@ export default function UserAvatar({
       src={src || undefined}
       alt={name || fallbackText}
       className={`user-avatar ${className}`.trim()}
-      sx={{
-        width: size,
-        height: size,
-        bgcolor: "primary.main",
-        color: "primary.contrastText",
-        fontWeight: 700,
-        fontSize: Math.round(size * 0.32),
-        flexShrink: 0,
-        ...sx,
-      }}
+      sx={[
+        {
+          width: size,
+          height: size,
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          fontWeight: 700,
+          fontSize: Math.round(size * 0.32),
+          flexShrink: 0,
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
       {...props}
     >
       {fallbackText}

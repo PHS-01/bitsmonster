@@ -5,7 +5,7 @@ import { Container } from "@mui/material";
 import { notFound, redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Editar monstro | BitsMonster",
+  title: "Editar monstro",
 };
 
 export default async function EditMonsterPage({ params }) {
@@ -24,7 +24,11 @@ export default async function EditMonsterPage({ params }) {
     notFound();
   }
 
-  if (!userId || monster.user_id !== userId) {
+  if (!userId) {
+    redirect(`/auth?next=/monsters/${id}/edit`);
+  }
+
+  if (monster.user_id !== userId) {
     redirect("/monsters/my");
   }
 

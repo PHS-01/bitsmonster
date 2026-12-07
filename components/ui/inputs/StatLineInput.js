@@ -34,10 +34,10 @@ export default function StatLineInput({
           mb: 0.5,
         }}
       >
-        <Typography variant="body2" fontWeight={700}>
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
           {label}
         </Typography>
-        <Typography variant="body2" fontWeight={800}>
+        <Typography variant="body2" sx={{ fontWeight: 800 }}>
           {value}
         </Typography>
       </Box>

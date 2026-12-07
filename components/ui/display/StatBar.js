@@ -30,14 +30,13 @@ export default function StatBar({
           {label && (
             <Typography
               variant="caption"
-              color="text.secondary"
-              fontWeight={600}
+              sx={{ color: "text.secondary", fontWeight: 600 }}
             >
               {label}
             </Typography>
           )}
           {showValue && (
-            <Typography variant="caption" fontWeight={700}>
+            <Typography variant="caption" sx={{ fontWeight: 700 }}>
               {displayValue}
             </Typography>
           )}

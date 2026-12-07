@@ -25,25 +25,36 @@ const DB_STATUS_CONFIG = {
 export default function DbStatusIndicator() {
   const [status, setStatus] = useState("checking");
 
-  const checkConnection = useCallback(async () => {
-    setStatus("checking");
-
+  const performCheck = useCallback(async (isMounted = () => true) => {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setStatus("offline");
+      if (isMounted()) setStatus("offline");
       return;
     }
 
     try {
       const { online } = await checkDbConnection();
-      setStatus(online ? "online" : "offline");
+      if (isMounted()) setStatus(online ? "online" : "offline");
     } catch {
-      setStatus("offline");
+      if (isMounted()) setStatus("offline");
     }
   }, []);
 
   useEffect(() => {
-    checkConnection();
-  }, [checkConnection]);
+    let active = true;
+    const timer = setTimeout(() => {
+      performCheck(() => active);
+    }, 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [performCheck]);
+
+  function handleRecheck() {
+    setStatus("checking");
+    performCheck();
+  }
 
   const current = DB_STATUS_CONFIG[status];
 
@@ -52,7 +63,7 @@ export default function DbStatusIndicator() {
       color={current.color}
       label={current.label}
       pulse={current.pulse}
-      onClick={checkConnection}
+      onClick={handleRecheck}
     />
   );
 }

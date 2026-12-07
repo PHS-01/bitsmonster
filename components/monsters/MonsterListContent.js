@@ -78,7 +78,7 @@ export default function MonsterListContent({
 
   return (
     <>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ mb: 2, color: "text.secondary" }}>
         {filteredMonsters.length}{" "}
         {filteredMonsters.length === 1
           ? "criatura encontrada"

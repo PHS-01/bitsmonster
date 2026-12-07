@@ -25,11 +25,14 @@ export default function NotFound() {
       >
         <ExploreOffIcon sx={{ fontSize: 56, color: "primary.main" }} />
 
-        <Typography variant="h2" fontWeight="bold" color="primary.main">
+        <Typography
+          variant="h2"
+          sx={{ fontWeight: "bold", color: "primary.main" }}
+        >
           404
         </Typography>
 
-        <Typography variant="h5" fontWeight="bold">
+        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
           Página Não Encontrada
         </Typography>
 

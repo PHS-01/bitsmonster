@@ -6,13 +6,13 @@ import AddIcon from "@mui/icons-material/Add";
 import { Container } from "@mui/material";
 
 export const metadata = {
-  title: "Meus Monstros | BitsMonster",
+  title: "Meus Monstros",
   description: "Gerencie suas criaturas personalizadas no BitsMonster.",
 };
 
-export default function MyMonstersPage() {
+export default async function MyMonstersPage() {
   const monstersPromise = getMyMonsters().then(({ data, error }) => ({
-    monsters: data,
+    monsters: data ?? [],
     error,
   }));
 

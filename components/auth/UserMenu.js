@@ -96,14 +96,13 @@ export default function UserMenu({ user, onSignOut }) {
       <PersonIcon sx={{ fontSize: 26, color: "text.primary", flexShrink: 0 }} />
 
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="subtitle2" fontWeight={700} noWrap>
+        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 700 }}>
           {displayName}
         </Typography>
         <Typography
           variant="caption"
-          color="text.secondary"
-          display="block"
           noWrap
+          sx={{ color: "text.secondary", display: "block" }}
         >
           {user.email}
         </Typography>

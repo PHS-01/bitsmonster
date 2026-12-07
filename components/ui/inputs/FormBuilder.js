@@ -28,7 +28,7 @@ export default function FormBuilder({
   error = "",
   success = "",
   footer = null,
-  sx = {},
+  sx = [],
 }) {
   const [values, setValues] = useState(() =>
     buildInitialValues(fields, initialValues),
@@ -82,7 +82,10 @@ export default function FormBuilder({
     <Box
       component="form"
       onSubmit={handleSubmit}
-      sx={{ display: "flex", flexDirection: "column", gap: 2.25, ...sx }}
+      sx={[
+        { display: "flex", flexDirection: "column", gap: 2.25 },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {error && <Alert severity="error">{error}</Alert>}
       {success && <Alert severity="success">{success}</Alert>}

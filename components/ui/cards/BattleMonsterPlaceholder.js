@@ -86,16 +86,19 @@ export default function BattleMonsterPlaceholder({
               animation: `${spinPulse} 1.1s linear infinite`,
             }}
           />
-          <Typography variant="subtitle1" fontWeight={700}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             Sorteando criatura...
           </Typography>
-          <Typography variant="body2" color="text.secondary" fontWeight={600}>
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary", fontWeight: 600 }}
+          >
             {rollingName || "Buscando na arena"}
           </Typography>
         </>
       ) : (
         children || (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {emptyText}
           </Typography>
         )

@@ -55,7 +55,10 @@ export default function ElementLoader({
             gap: 1,
           }}
         >
-          <Typography variant="body2" color="text.primary" fontWeight={600}>
+          <Typography
+            variant="body2"
+            sx={{ color: "text.primary", fontWeight: 600 }}
+          >
             {message}
           </Typography>
 

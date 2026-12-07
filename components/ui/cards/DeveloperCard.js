@@ -18,11 +18,11 @@ export default function DeveloperCard({ name, initials, avatar, bio, github }) {
       <UserAvatar src={avatar} name={name} initials={initials} size={64} />
 
       <Box sx={{ flex: 1 }}>
-        <Typography variant="h6" fontWeight="bold" sx={{ mb: 0.5 }}>
+        <Typography variant="h6" sx={{ fontWeight: "bold", mb: 0.5 }}>
           {name}
         </Typography>
 
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>
           {bio}
         </Typography>
 

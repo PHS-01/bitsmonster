@@ -8,7 +8,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import { Box, IconButton, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function ImagePreviewInput({
   value = "",
@@ -21,14 +21,12 @@ export default function ImagePreviewInput({
 }) {
   const element = getElementConfig(type);
   const inputRef = useRef(null);
-  const [preview, setPreview] = useState(null);
-  const [prevFile, setPrevFile] = useState(null);
   const [dragging, setDragging] = useState(false);
 
-  if (file !== prevFile) {
-    setPrevFile(file);
-    setPreview(file ? URL.createObjectURL(file) : null);
-  }
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
 
   useEffect(() => {
     return () => {
@@ -80,7 +78,6 @@ export default function ImagePreviewInput({
           setDragging(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-
         sx={{
           position: "relative",
           width: "100%",
@@ -146,7 +143,7 @@ export default function ImagePreviewInput({
             whiteSpace: "nowrap",
           })}
         >
-          <PhotoCameraIcon fontSize="small" />
+          <PhotoCameraIcon />
           <Typography variant="caption">
             {src ? "Alterar imagem" : "Enviar imagem"}
           </Typography>
@@ -169,7 +166,7 @@ export default function ImagePreviewInput({
               "&:hover": { bgcolor: "background.paper" },
             })}
           >
-            <CloseIcon fontSize="small" />
+            <CloseIcon />
           </IconButton>
         )}
 
@@ -187,8 +184,7 @@ export default function ImagePreviewInput({
 
       <Typography
         variant="caption"
-        color="text.secondary"
-        sx={{ textAlign: "center" }}
+        sx={{ color: "text.secondary", textAlign: "center" }}
       >
         Clique no sprite para enviar ou alterar a imagem (PNG, JPG, WEBP ou GIF,
         até 2 MB)

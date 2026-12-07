@@ -7,7 +7,7 @@ export default function ElementIcon({
   element,
   size = 24,
   contained = false,
-  sx = {},
+  sx = [],
 }) {
   if (!element?.Icon) return null;
 
@@ -17,11 +17,13 @@ export default function ElementIcon({
     return (
       <IconComponent
         aria-label={element.label || element.key}
-        sx={(theme) => ({
-          fontSize: size,
-          color: theme.palette.elements?.[element.key] || element.color,
-          ...sx,
-        })}
+        sx={[
+          (theme) => ({
+            fontSize: size,
+            color: theme.palette.elements?.[element.key] || element.color,
+          }),
+          ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+        ]}
       />
     );
   }
@@ -31,22 +33,24 @@ export default function ElementIcon({
       className="element-icon-box"
       role="img"
       aria-label={element.label || element.key}
-      sx={(theme) => {
-        const activeColor =
-          theme.palette.elements?.[element.key] || element.color;
+      sx={[
+        (theme) => {
+          const activeColor =
+            theme.palette.elements?.[element.key] || element.color;
 
-        return {
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: 2,
-          color: activeColor,
-          bgcolor: alpha(activeColor, 0.12),
-          border: "1px solid",
-          borderColor: alpha(activeColor, 0.35),
-          ...sx,
-        };
-      }}
+          return {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 2,
+            color: activeColor,
+            bgcolor: alpha(activeColor, 0.12),
+            border: "1px solid",
+            borderColor: alpha(activeColor, 0.35),
+          };
+        },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       <IconComponent sx={{ fontSize: size }} />
     </Box>

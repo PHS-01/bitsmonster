@@ -58,10 +58,10 @@ export default function AppError({ error, reset }) {
         </Box>
 
         <Box sx={{ width: "100%" }}>
-          <Typography variant="h5" fontWeight={800} gutterBottom>
+          <Typography variant="h5" gutterBottom sx={{ fontWeight: 800 }}>
             Algo deu errado
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Não foi possível carregar as informações no momento. Verifique sua
             conexão ou tente novamente.
           </Typography>

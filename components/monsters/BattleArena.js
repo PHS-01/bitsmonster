@@ -133,8 +133,14 @@ export default function BattleArena({
   ]);
 
   useEffect(() => {
-    handleReroll();
-    return clearRollTimers;
+    const initTimer = setTimeout(() => {
+      handleReroll();
+    }, 0);
+
+    return () => {
+      clearTimeout(initTimer);
+      clearRollTimers();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allMonsters, isLoggedIn, userId]);
 
@@ -158,7 +164,7 @@ export default function BattleArena({
 
   const emptyLoggedContent = (
     <Stack spacing={2} sx={{ alignItems: "center", maxWidth: 250 }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {myMonsters.length > 0
           ? "Escolha um dos seus monstros na lista acima para entrar na arena."
           : "Você ainda não criou nenhum monstro para batalhar."}
@@ -207,7 +213,7 @@ export default function BattleArena({
                     gap: 1.5,
                   }}
                 >
-                  <Typography variant="body2" fontWeight={600} noWrap>
+                  <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
                     {option.name}
                   </Typography>
                   <ElementChip type={option.type} />
@@ -224,7 +230,7 @@ export default function BattleArena({
             )}
           />
         ) : (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Modo visitante: criaturas sorteadas aleatoriamente.
           </Typography>
         )}
@@ -346,7 +352,7 @@ export default function BattleArena({
             gap: 2,
           }}
         >
-          <Typography variant="body2" fontWeight={600}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {latestTurn?.summary || "Preparando o primeiro ataque..."}
           </Typography>
 

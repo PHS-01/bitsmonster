@@ -11,7 +11,7 @@ export default function StatLine({
   showValue = true,
   tooltip,
   height = 6,
-  sx = {},
+  sx = [],
 }) {
   const numeric = Math.max(0, Number(value) || 0);
   const safeMax = Math.max(1, Number(max) || 100);
@@ -25,14 +25,16 @@ export default function StatLine({
   return (
     <Tooltip title={tooltipText} arrow placement="top">
       <Box
-        sx={{
-          width: "100%",
-          cursor: "default",
-          "&:hover .stat-line-track": {
-            filter: "brightness(1.08)",
+        sx={[
+          {
+            width: "100%",
+            cursor: "default",
+            "&:hover .stat-line-track": {
+              filter: "brightness(1.08)",
+            },
           },
-          ...sx,
-        }}
+          ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+        ]}
       >
         {(label || showValue) && (
           <Stack
@@ -48,14 +50,13 @@ export default function StatLine({
             {label && (
               <Typography
                 variant="caption"
-                fontWeight={600}
-                color="text.secondary"
+                sx={{ fontWeight: 600, color: "text.secondary" }}
               >
                 {label}
               </Typography>
             )}
             {showValue && (
-              <Typography variant="caption" fontWeight={800}>
+              <Typography variant="caption" sx={{ fontWeight: 800 }}>
                 {numeric}
               </Typography>
             )}

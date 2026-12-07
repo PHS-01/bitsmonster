@@ -4,13 +4,13 @@ import { getMonstersWithCreators } from "@/lib/supabase/monsters";
 import { Container } from "@mui/material";
 
 export const metadata = {
-  title: "Catálogo de Monstros | BitsMonster",
+  title: "Catálogo de Monstros",
   description: "Explore, pesquise e filtre todos os monstros cadastrados.",
 };
 
 export default function MonstersPage() {
   const monstersPromise = getMonstersWithCreators().then(({ data, error }) => ({
-    monsters: data,
+    monsters: data ?? [],
     error,
   }));
 

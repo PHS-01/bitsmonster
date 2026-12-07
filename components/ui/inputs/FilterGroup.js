@@ -9,7 +9,7 @@ export default function FilterGroup({
   onChange,
   defaultValue = "all",
   size = "medium",
-  sx = {},
+  sx = [],
 }) {
   function handleSelect(optionValue) {
     if (optionValue === value && defaultValue !== undefined) {
@@ -24,7 +24,7 @@ export default function FilterGroup({
       direction="row"
       spacing={1}
       useFlexGap
-      sx={{ flexWrap: "wrap", ...sx }}
+      sx={[{ flexWrap: "wrap" }, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
     >
       {options.map(({ value: optValue, label, color, Icon, icon }) => (
         <ElementChip
