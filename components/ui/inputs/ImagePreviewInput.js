@@ -11,11 +11,11 @@ import { alpha } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
 
 export default function ImagePreviewInput({
-  value = "",
-  file = null,
-  onFileChange,
-  onRemove,
-  onError,
+  value = "", // image_url já salva (edição)
+  file = null, // File recém-selecionado
+  onFileChange, // (file) => void
+  onRemove, // limpa arquivo e URL
+  onError, // (mensagem) => void
   type,
   name = "monstro",
 }) {
@@ -25,11 +25,13 @@ export default function ImagePreviewInput({
   const [prevFile, setPrevFile] = useState(null);
   const [dragging, setDragging] = useState(false);
 
+  // Gera o preview local quando o arquivo muda (sem setState dentro de effect)
   if (file !== prevFile) {
     setPrevFile(file);
     setPreview(file ? URL.createObjectURL(file) : null);
   }
 
+  // Libera a URL temporária quando ela é trocada ou o componente sai da tela
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -72,7 +74,8 @@ export default function ImagePreviewInput({
           setDragging(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        sx={(theme) => ({
+        // IMPORTANTE: o SurfaceCard espalha o sx, então ele precisa ser um objeto (não função)
+        sx={{
           position: "relative",
           width: { xs: "100%", md: 320 },
           minHeight: { xs: 250, md: 320 },
@@ -86,10 +89,10 @@ export default function ImagePreviewInput({
             opacity: 1,
           },
           "&:focus-visible": {
-            outline: `2px solid ${theme.palette.primary.main}`,
+            outline: (theme) => `2px solid ${theme.palette.primary.main}`,
             outlineOffset: 2,
           },
-        })}
+        }}
       >
         <Box
           sx={(theme) => {
@@ -147,7 +150,7 @@ export default function ImagePreviewInput({
             size="small"
             aria-label="Remover imagem"
             onClick={(e) => {
-              e.stopPropagation();
+              e.stopPropagation(); // não abre o seletor de arquivos
               onRemove?.();
             }}
             sx={(theme) => ({
@@ -170,7 +173,7 @@ export default function ImagePreviewInput({
           accept={ACCEPTED_IMAGE_TYPES.join(",")}
           onChange={(e) => {
             handleFile(e.target.files?.[0]);
-            e.target.value = "";
+            e.target.value = ""; // permite escolher o mesmo arquivo de novo
           }}
         />
       </SurfaceCard>
