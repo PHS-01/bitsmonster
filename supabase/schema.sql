@@ -120,3 +120,48 @@ values
   ('Voltibit',
    'Pequeno monstro elétrico que corre faiscando e ataca antes de qualquer um.',
    'electric', 12.80, 0.60, 65, 75, 45, 100);
+
+-- =========================================
+-- 6. STORAGE: bucket de sprites dos monstros (issue #24)
+-- Bucket público, limite de 2 MB, apenas imagens.
+-- =========================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'monster-sprites', 'monster-sprites', true, 2097152,
+  array['image/png','image/jpeg','image/webp','image/gif']
+)
+on conflict (id) do nothing;
+
+-- Leitura pública dos sprites
+create policy "sprites_select_public"
+  on storage.objects for select
+  using (bucket_id = 'monster-sprites');
+
+-- Escrita permitida só na pasta do próprio usuário ({user_id}/arquivo)
+create policy "sprites_insert_own_folder"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'monster-sprites'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+create policy "sprites_update_own_folder"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'monster-sprites'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'monster-sprites'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+create policy "sprites_delete_own_folder"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'monster-sprites'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
